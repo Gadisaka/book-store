@@ -1,0 +1,70 @@
+name: Deploy to VPS
+
+# Every push to main builds and restarts the store on your VPS over SSH.
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   VPS_HOST     the server's IP address or domain
+#   VPS_USER     the SSH user (for example "deploy" or "root")
+#   VPS_SSH_KEY  the private key that can log in as VPS_USER
+#   VPS_PORT     optional, SSH port (default 22)
+#   APP_DIR      optional, folder on the VPS (default ~/book-store)
+# The app's settings live in APP_DIR/.env on the VPS, never in the repo.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: check
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo "VPS_HOST is not set yet, so there is nowhere to deploy. Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and restart on the VPS
+        if: steps.check.outputs.ready == 'true'
+        uses: appleboy/ssh-action@v1
+        env:
+          APP_DIR: ${{ secrets.APP_DIR }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          envs: APP_DIR,REPO_URL
+          command_timeout: 20m
+          script: |
+            set -e
+            APP_DIR="${APP_DIR:-$HOME/book-store}"
+            # Load nvm if Node was installed with it.
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+            if [ ! -d "$APP_DIR/.git" ]; then
+              git clone "$REPO_URL" "$APP_DIR"
+            fi
+            cd "$APP_DIR"
+            git fetch --depth 1 origin main
+            git reset --hard origin/main
+            if [ ! -f .env ]; then
+              echo "Missing $APP_DIR/.env. Copy .env.example to .env and fill it in first."
+              exit 1
+            fi
+            npm ci --no-audit --no-fund
+            npm run build
+            pm2 startOrReload ecosystem.config.cjs --update-env
+            pm2 save
+            echo "Deployed $(git rev-parse --short HEAD)"

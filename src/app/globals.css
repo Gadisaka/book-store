@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Ethiopic Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Noto Serif Ethiopic Variable", "Noto Sans Ethiopic Variable", Georgia, serif;
+  --font-ethiopic: "Noto Sans Ethiopic Variable", "Inter Variable", sans-serif;
+
+  --color-canvas: #f3f5f4;
+  --color-surface: #ffffff;
+  --color-muted: #eef1ef;
+  --color-line: #e1e6e3;
+  --color-ink: #17201c;
+  --color-ink-soft: #4b5751;
+  --color-ink-faint: #7b8781;
+
+  --color-brand-50: #effaf3;
+  --color-brand-100: #d9f2e2;
+  --color-brand-200: #b4e4c6;
+  --color-brand-300: #82cfa3;
+  --color-brand-400: #4fb47e;
+  --color-brand-500: #2f9a62;
+  --color-brand-600: #1f7d4e;
+  --color-brand-700: #1a6441;
+  --color-brand-800: #175036;
+  --color-brand-900: #13422e;
+
+  --color-sale: #d9363e;
+  --color-sale-soft: #fdecec;
+  --color-gold: #c99a2e;
+
+  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 16px -4px rgb(16 24 20 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(16 24 20 / 0.05), 0 18px 40px -12px rgb(16 24 20 / 0.22);
+  --shadow-book: 0 1px 1px rgb(0 0 0 / 0.08), 0 10px 24px -6px rgb(16 24 20 / 0.35);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+  :lang(am), .ethiopic {
+    font-family: var(--font-ethiopic);
+    line-height: 1.75;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-ink hover:border-brand-300 hover:text-brand-700;
+}
+@utility btn-ghost {
+  @apply btn text-ink-soft hover:bg-muted hover:text-ink;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink-soft transition hover:border-brand-300 hover:text-brand-700;
+}
+@utility chip-active {
+  @apply border-brand-600 bg-brand-600 text-white hover:border-brand-600 hover:text-white;
+}
+@utility card {
+  @apply rounded-2xl border border-line/70 bg-surface shadow-card;
+}
+@utility field {
+  @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-faint
+    transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase;
+}
+@utility section-title {
+  @apply font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl;
+}
+.prose-book p + p {
+  @apply mt-4;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.paper {
+  background-image: linear-gradient(transparent 0, transparent 31px, rgb(23 32 28 / 0.05) 32px);
+  background-size: 100% 32px;
+}
