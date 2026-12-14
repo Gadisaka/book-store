@@ -127,7 +127,7 @@ export default async function BookView({ params }: Props) {
                 )}
               </div>
 
-              <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+              <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4 lg:grid-cols-2">
                 {[
                   ["Pages", book.pages ? String(book.pages) : "—"],
                   ["Language", lang.en],
