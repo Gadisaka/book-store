@@ -1,0 +1,5 @@
+:HL["/book-store/_next/static/chunks/0u070z-0zvpzz.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"id","t":"d","k":"tinishwa-wof","s":[]},"h":96,"c":"$Q3"}]]
+1:[["children",{"s":"books","h":64,"c":"$Q2"}]]
+0:{"b":"SYR_VFX2XfLUTSGnVImU1","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
