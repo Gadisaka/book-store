@@ -14,12 +14,12 @@ export async function sendDownloadEmail(to: string, bookTitle: string, link: str
       from: process.env.EMAIL_FROM,
       to: [to],
       subject: `Your book: ${bookTitle}`,
-      html: `<div style="font-family:system-ui,'Noto Sans Ethiopic',sans-serif;max-width:520px;margin:auto;padding:24px;color:#1c2321">
+      html: `<div style="font-family:system-ui,'Noto Sans Ethiopic',sans-serif;max-width:520px;margin:auto;padding:24px;color:#1d1d1f">
         <h2 style="margin:0 0 12px">Thank you for your purchase</h2>
         <p style="margin:0 0 16px">Your copy of <b>${esc(bookTitle)}</b> is ready.</p>
-        <p><a href="${esc(link)}" style="display:inline-block;background:#15803d;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Download the PDF</a></p>
-        <p style="color:#5b6660;font-size:14px">The link works ${limit} times and expires on ${expiresAt.toUTCString()}.</p>
-        <p style="color:#5b6660;font-size:14px">${esc(site)}</p></div>`,
+        <p><a href="${esc(link)}" style="display:inline-block;background:#1d1d1f;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">Download the PDF</a></p>
+        <p style="color:#6e6e73;font-size:14px">The link works ${limit} times and expires on ${expiresAt.toUTCString()}.</p>
+        <p style="color:#6e6e73;font-size:14px">${esc(site)}</p></div>`,
     }),
     signal: AbortSignal.timeout(15_000),
   });

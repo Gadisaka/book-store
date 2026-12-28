@@ -38,14 +38,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     { name: "Ethiopic", data: eth7, weight: 700 as const },
   ];
   if (!book) {
-    return new ImageResponse(<div style={{ display: "flex", width: "100%", height: "100%", background: "#f3f5f4" }} />, { ...size, fonts });
+    return new ImageResponse(<div style={{ display: "flex", width: "100%", height: "100%", background: "#f5f5f7" }} />, { ...size, fonts });
   }
   const [bg, accent] = toneFor(book.id);
   const cover = await coverData(book.coverUrl);
   const titleSize = book.title.length > 28 ? 58 : 72;
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: "#f3f5f4", fontFamily: "Inter, Ethiopic", padding: 56 }}>
+      <div style={{ display: "flex", width: "100%", height: "100%", background: "#f5f5f7", fontFamily: "Inter, Ethiopic", padding: 56 }}>
         <div style={{ display: "flex", width: "100%", height: "100%", background: "#ffffff", borderRadius: 36, padding: 48, gap: 56, alignItems: "center", boxShadow: "0 10px 40px rgba(16,24,20,0.10)" }}>
           <div style={{ display: "flex", width: 300, height: 450, borderRadius: 10, overflow: "hidden", boxShadow: "0 20px 40px rgba(16,24,20,0.35)", flexShrink: 0 }}>
             {cover ? (
@@ -61,18 +61,18 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           </div>
           <div style={{ display: "flex", flexDirection: "column", flex: 1, height: "100%", justifyContent: "center" }}>
             {book.discountPercent > 0 && (
-              <div style={{ display: "flex", alignSelf: "flex-start", background: "#d9363e", color: "#fff", fontSize: 22, fontWeight: 700, padding: "8px 18px", borderRadius: 999, marginBottom: 22 }}>
+              <div style={{ display: "flex", alignSelf: "flex-start", background: "#d70015", color: "#fff", fontSize: 22, fontWeight: 700, padding: "8px 18px", borderRadius: 999, marginBottom: 22 }}>
                 {book.discountPercent}% OFF
               </div>
             )}
-            <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, color: "#17201c", lineHeight: isEthiopic(book.title) ? 1.3 : 1.08 }}>{book.title}</div>
-            <div style={{ display: "flex", fontSize: 30, color: "#4b5751", marginTop: 18 }}>by {book.author}</div>
+            <div style={{ display: "flex", fontSize: titleSize, fontWeight: 700, color: "#1d1d1f", lineHeight: isEthiopic(book.title) ? 1.3 : 1.08 }}>{book.title}</div>
+            <div style={{ display: "flex", fontSize: 30, color: "#515156", marginTop: 18 }}>by {book.author}</div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 36 }}>
-              <div style={{ display: "flex", fontSize: 44, fontWeight: 700, color: book.discountPercent ? "#d9363e" : "#1f7d4e" }}>{formatPrice(book.finalPrice)}</div>
-              {book.discountPercent > 0 && <div style={{ display: "flex", fontSize: 28, color: "#7b8781", textDecoration: "line-through" }}>{formatPrice(book.price)}</div>}
+              <div style={{ display: "flex", fontSize: 44, fontWeight: 700, color: book.discountPercent ? "#d70015" : "#1d1d1f" }}>{formatPrice(book.finalPrice)}</div>
+              {book.discountPercent > 0 && <div style={{ display: "flex", fontSize: 28, color: "#6e6e73", textDecoration: "line-through" }}>{formatPrice(book.price)}</div>}
             </div>
-            <div style={{ display: "flex", marginTop: "auto", alignItems: "center", gap: 14, fontSize: 24, color: "#1f7d4e", fontWeight: 700 }}>
-              <div style={{ display: "flex", width: 14, height: 14, borderRadius: 999, background: "#2f9a62" }} />
+            <div style={{ display: "flex", marginTop: "auto", alignItems: "center", gap: 14, fontSize: 24, color: "#1d1d1f", fontWeight: 700 }}>
+              <div style={{ display: "flex", width: 14, height: 14, borderRadius: 999, background: "#1d1d1f" }} />
               {SITE_NAME} · PDF · Instant download
             </div>
           </div>

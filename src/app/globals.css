@@ -1,36 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Variable", "Noto Sans Ethiopic Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Fraunces Variable", "Noto Serif Ethiopic Variable", "Noto Sans Ethiopic Variable", Georgia, serif;
-  --font-ethiopic: "Noto Sans Ethiopic Variable", "Inter Variable", sans-serif;
+  /* The system font: San Francisco on Apple devices, Inter elsewhere. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Noto Sans Ethiopic Variable", system-ui, sans-serif;
+  --font-ethiopic: "Noto Sans Ethiopic Variable", -apple-system, BlinkMacSystemFont, "Inter Variable", sans-serif;
 
-  --color-canvas: #f3f5f4;
+  --color-canvas: #f5f5f7;
   --color-surface: #ffffff;
-  --color-muted: #eef1ef;
-  --color-line: #e1e6e3;
-  --color-ink: #17201c;
-  --color-ink-soft: #4b5751;
-  --color-ink-faint: #7b8781;
+  --color-muted: #ebebef;
+  --color-line: #dcdce1;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #515156;
+  --color-ink-faint: #6e6e73;
 
-  --color-brand-50: #effaf3;
-  --color-brand-100: #d9f2e2;
-  --color-brand-200: #b4e4c6;
-  --color-brand-300: #82cfa3;
-  --color-brand-400: #4fb47e;
-  --color-brand-500: #2f9a62;
-  --color-brand-600: #1f7d4e;
-  --color-brand-700: #1a6441;
-  --color-brand-800: #175036;
-  --color-brand-900: #13422e;
+  --color-sale: #d70015;
+  --color-sale-soft: #ffeceb;
+  --color-ok: #248a3d;
 
-  --color-sale: #d9363e;
-  --color-sale-soft: #fdecec;
-  --color-gold: #c99a2e;
-
-  --shadow-card: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 16px -4px rgb(16 24 20 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(16 24 20 / 0.05), 0 18px 40px -12px rgb(16 24 20 / 0.22);
-  --shadow-book: 0 1px 1px rgb(0 0 0 / 0.08), 0 10px 24px -6px rgb(16 24 20 / 0.35);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 8px 24px -12px rgb(0 0 0 / 0.1);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.05), 0 20px 48px -16px rgb(0 0 0 / 0.25);
+  --shadow-book: 0 1px 2px rgb(0 0 0 / 0.12), 0 14px 28px -10px rgb(0 0 0 / 0.38);
 }
 
 @layer base {
@@ -40,60 +29,110 @@
   }
   body {
     @apply bg-canvas text-ink antialiased;
-    font-feature-settings: "cv11", "ss01";
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button, summary, select, [type="checkbox"] {
+    cursor: pointer;
   }
   :lang(am), .ethiopic {
     font-family: var(--font-ethiopic);
-    line-height: 1.75;
+    line-height: 1.6;
   }
   ::selection {
-    @apply bg-brand-200 text-brand-900;
+    @apply bg-ink text-white;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, ::before, ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 }
 
 @utility container-page {
-  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
 }
+
+/* Frosted glass. The blur picks up whatever scrolls or sits behind it. */
+@utility glass {
+  background-color: rgb(255 255 255 / 0.7);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.8),
+    0 0 0 0.5px rgb(0 0 0 / 0.07),
+    0 12px 32px -12px rgb(0 0 0 / 0.18);
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: #fff;
+  }
+}
+
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition
-    disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold transition
+    active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+  @apply btn bg-ink text-white hover:bg-black;
 }
 @utility btn-secondary {
-  @apply btn border border-line bg-surface text-ink hover:border-brand-300 hover:text-brand-700;
+  @apply btn bg-black/[0.06] text-ink hover:bg-black/10;
 }
 @utility btn-ghost {
-  @apply btn text-ink-soft hover:bg-muted hover:text-ink;
+  @apply btn text-ink-soft hover:bg-black/5 hover:text-ink;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink-soft transition hover:border-brand-300 hover:text-brand-700;
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/[0.06] px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-black/10 active:scale-[0.97];
 }
 @utility chip-active {
-  @apply border-brand-600 bg-brand-600 text-white hover:border-brand-600 hover:text-white;
+  @apply bg-ink text-white hover:bg-ink;
 }
 @utility card {
-  @apply rounded-2xl border border-line/70 bg-surface shadow-card;
+  @apply rounded-3xl bg-surface shadow-card;
 }
 @utility field {
-  @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-faint
-    transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+  @apply w-full rounded-xl border border-transparent bg-black/[0.05] px-3.5 py-2.5 text-base text-ink placeholder:text-ink-faint
+    transition focus:border-ink/25 focus:bg-surface focus:ring-4 focus:ring-black/5 focus:outline-none;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-ink;
 }
-@utility eyebrow {
-  @apply text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase;
-}
 @utility section-title {
-  @apply font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl;
+  @apply text-[1.6rem] leading-tight font-bold tracking-tight text-ink sm:text-3xl;
 }
-.prose-book p + p {
-  @apply mt-4;
+@utility more-link {
+  @apply shrink-0 text-[15px] font-medium text-ink-faint transition hover:text-ink;
+}
+
+/* Segmented control */
+@utility segmented {
+  @apply flex gap-1 rounded-full bg-black/[0.06] p-1;
+}
+@utility segment {
+  @apply min-h-9 flex-1 rounded-full px-4 text-sm font-semibold whitespace-nowrap text-ink-soft transition hover:text-ink;
+}
+@utility segment-active {
+  @apply bg-surface text-ink shadow-[0_1px_4px_rgb(0_0_0/0.14)];
+}
+
+/* iOS switch, for <input type="checkbox"> */
+@utility switch {
+  @apply relative h-[31px] w-[51px] shrink-0 appearance-none rounded-full bg-black/15 transition-colors checked:bg-ink;
+  &::after {
+    content: "";
+    @apply absolute top-0.5 left-0.5 h-[27px] w-[27px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.25)] transition-transform;
+  }
+  &:checked::after {
+    transform: translateX(20px);
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -101,9 +140,4 @@
 }
 .no-scrollbar {
   scrollbar-width: none;
-}
-
-.paper {
-  background-image: linear-gradient(transparent 0, transparent 31px, rgb(23 32 28 / 0.05) 32px);
-  background-size: 100% 32px;
 }

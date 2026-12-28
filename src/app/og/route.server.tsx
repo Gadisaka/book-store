@@ -10,11 +10,11 @@ export async function GET() {
   const [i7, e7] = await Promise.all([f("inter/files/inter-latin-700-normal.woff"), f("noto-sans-ethiopic/files/noto-sans-ethiopic-ethiopic-700-normal.woff")]);
   return new ImageResponse(
     (
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", height: "100%", background: "linear-gradient(135deg,#effaf3,#f3f5f4)", padding: 90, fontFamily: "Inter, Ethiopic" }}>
-        <div style={{ display: "flex", fontSize: 30, color: "#1f7d4e", fontWeight: 700 }}>{SITE_NAME}</div>
-        <div style={{ display: "flex", fontSize: 84, fontWeight: 700, color: "#17201c", marginTop: 20, lineHeight: 1.05 }}>Ethiopian books, ready to read today.</div>
-        <div style={{ display: "flex", fontSize: 44, color: "#4b5751", marginTop: 24 }}>ምርጥ የአማርኛ መጻሕፍት፣ በአንድ ቦታ።</div>
-        <div style={{ display: "flex", fontSize: 28, color: "#1f7d4e", marginTop: 40, fontWeight: 700 }}>Pay with Telebirr or CBE · Instant PDF download</div>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", height: "100%", background: "linear-gradient(135deg,#ffffff,#e3e3e8)", padding: 90, fontFamily: "Inter, Ethiopic" }}>
+        <div style={{ display: "flex", fontSize: 30, color: "#1d1d1f", fontWeight: 700 }}>{SITE_NAME}</div>
+        <div style={{ display: "flex", fontSize: 84, fontWeight: 700, color: "#1d1d1f", marginTop: 20, lineHeight: 1.05 }}>Ethiopian books. Ready to read.</div>
+        <div style={{ display: "flex", fontSize: 44, color: "#515156", marginTop: 24 }}>ምርጥ የአማርኛ መጻሕፍት፣ በአንድ ቦታ።</div>
+        <div style={{ display: "flex", fontSize: 28, color: "#1d1d1f", marginTop: 40, fontWeight: 700 }}>Pay with Telebirr or CBE · Instant PDF download</div>
       </div>
     ),
     { ...size, headers: { "cache-control": "public, max-age=86400" }, fonts: [{ name: "Inter", data: i7, weight: 700 }, { name: "Ethiopic", data: e7, weight: 700 }] },

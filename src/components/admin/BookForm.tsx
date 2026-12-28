@@ -131,7 +131,7 @@ export default function BookForm({ book, demo, onCancel, onSaved }: Props) {
   return (
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
-        <Section title="The book" hint="Title and author show on the poster, the page and share previews.">
+        <Section title="The book">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Title *"><input required value={f.title} onChange={set("title")} className="field ethiopic" placeholder="የመጽሐፉ ርዕስ" /></Field>
             <Field label="Subtitle"><input value={f.subtitle} onChange={set("subtitle")} className="field ethiopic" /></Field>
@@ -151,7 +151,7 @@ export default function BookForm({ book, demo, onCancel, onSaved }: Props) {
           </div>
         </Section>
 
-        <Section title="Price and discount" hint="Set a percent off for a sale. Leave the dates empty to start now and run until you remove it.">
+        <Section title="Price and discount" hint="No dates means the discount runs until you remove it.">
           <div className="grid gap-4 sm:grid-cols-4">
             <Field label="Price (ETB) *"><input required type="number" min={1} step="1" value={f.price} onChange={set("price")} className="field" /></Field>
             <Field label="Discount %"><input type="number" min={0} max={95} value={f.discountPercent} onChange={set("discountPercent")} className="field" placeholder="0" /></Field>
@@ -172,7 +172,7 @@ export default function BookForm({ book, demo, onCancel, onSaved }: Props) {
           )}
         </Section>
 
-        <Section title="Description" hint="Paragraphs are kept. Amharic and English both work.">
+        <Section title="Description">
           <Field label="About the book"><textarea rows={6} value={f.description} onChange={set("description")} className="field ethiopic" /></Field>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field label="Highlights (one per line)"><textarea rows={4} value={f.highlights} onChange={set("highlights")} className="field ethiopic" placeholder={"Over 40 maps\nEasy to read"} /></Field>
@@ -208,14 +208,14 @@ export default function BookForm({ book, demo, onCancel, onSaved }: Props) {
           {(cover || (book?.coverUrl && !removeCover)) && (
             <button type="button" onClick={() => { setCover(null); setRemoveCover(true); }} className="mt-2 w-full text-xs text-ink-faint hover:text-sale">Use the designed cover instead</button>
           )}
-          <p className="mt-2 text-xs text-ink-faint">Portrait image, about 1000 × 1500 px. JPG or PNG shows best in share previews.</p>
+          <p className="mt-2 text-xs text-ink-faint">Portrait JPG or PNG, about 1000 × 1500 px.</p>
         </Section>
 
         <Section title="Book file (PDF)">
-          <label className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-line px-4 py-6 text-center transition hover:border-brand-300 hover:bg-brand-50/50">
-            <svg viewBox="0 0 24 24" className="h-8 w-8 text-brand-600" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5" /></svg>
+          <label className="flex cursor-pointer flex-col items-center rounded-2xl bg-black/[0.05] px-4 py-6 text-center transition hover:bg-black/[0.08]">
+            <svg viewBox="0 0 24 24" className="h-8 w-8 text-ink" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" /><path d="M14 3v5h5M12 18v-6m0 0-2.5 2.5M12 12l2.5 2.5" /></svg>
             <span className="mt-2 text-sm font-semibold">{pdf ? pdf.name : book?.hasPdf ? "Replace the PDF" : "Choose the PDF *"}</span>
-            <span className="text-xs text-ink-faint">{pdf ? formatSize(pdf.size) : book?.pdfName ?? "Kept private. Only buyers can download it."}</span>
+            <span className="text-xs text-ink-faint">{pdf ? formatSize(pdf.size) : book?.pdfName ?? "Only buyers can download it."}</span>
             <input type="file" accept="application/pdf" className="hidden" onChange={(e) => setPdf(e.target.files?.[0] ?? null)} />
           </label>
         </Section>
@@ -223,18 +223,18 @@ export default function BookForm({ book, demo, onCancel, onSaved }: Props) {
         <Section title="Visibility">
           <label className="flex items-center justify-between gap-3 py-1.5 text-sm">
             <span>Show in the store</span>
-            <input type="checkbox" checked={f.published} onChange={set("published")} className="h-5 w-5 accent-brand-600" />
+            <input type="checkbox" checked={f.published} onChange={set("published")} className="switch" />
           </label>
           <label className="flex items-center justify-between gap-3 py-1.5 text-sm">
             <span>Feature on the home page</span>
-            <input type="checkbox" checked={f.featured} onChange={set("featured")} className="h-5 w-5 accent-brand-600" />
+            <input type="checkbox" checked={f.featured} onChange={set("featured")} className="switch" />
           </label>
         </Section>
 
         {progress && (
           <div className="card p-4">
             <p className="text-sm font-medium">{progress.label}… {progress.pct}%</p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${progress.pct}%` }} /></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-ink transition-all" style={{ width: `${progress.pct}%` }} /></div>
           </div>
         )}
         {error && <p className="rounded-xl bg-sale-soft px-4 py-3 text-sm text-sale">{error}</p>}

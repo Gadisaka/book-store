@@ -12,10 +12,8 @@ export default async function BooksPage() {
   const books = await listBooks();
   return (
     <div className="container-page pt-10 pb-4">
-      <p className="eyebrow">The library · ቤተ መጻሕፍት</p>
-      <h1 className="mt-1 font-display text-4xl font-semibold tracking-tight sm:text-5xl">All books</h1>
-      <p className="mt-3 max-w-2xl text-ink-soft">Search by title or author, in Amharic or English, and filter by category, language or price.</p>
-      <Suspense fallback={<div className="mt-10 h-96 animate-pulse rounded-2xl bg-muted" />}>
+      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Books</h1>
+      <Suspense fallback={<div className="mt-10 h-96 animate-pulse rounded-3xl bg-muted" />}>
         <Catalog books={books} />
       </Suspense>
     </div>

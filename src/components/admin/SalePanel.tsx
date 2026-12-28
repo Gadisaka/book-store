@@ -54,10 +54,10 @@ export default function SalePanel({ demo, initial, onSaved }: { demo: boolean; i
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="font-semibold">Store-wide sale</h2>
-          <p className="mt-0.5 text-sm text-ink-faint">Takes a percent off every book, or only the categories you pick. A banner shows across the store while it runs. If a book has its own bigger discount, the bigger one is used.</p>
+          <p className="mt-0.5 text-sm text-ink-faint">If a book has a bigger discount, that one wins.</p>
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={s.active} onChange={(e) => setS({ ...s, active: e.target.checked })} className="h-5 w-5 accent-brand-600" />
+        <label className="flex shrink-0 items-center gap-3 text-sm font-semibold">
+          <input type="checkbox" checked={s.active} onChange={(e) => setS({ ...s, active: e.target.checked })} className="switch" />
           {s.active ? "On" : "Off"}
         </label>
       </div>

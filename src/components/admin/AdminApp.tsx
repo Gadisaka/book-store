@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Icon from "../Icons";
 import Logo from "../Logo";
 import BookCover from "../BookCover";
 import { SaleBadge } from "../Price";
@@ -96,17 +97,12 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
   return (
     <div className="container-page py-10">
       {demo && (
-        <p className="mb-6 rounded-xl border border-gold/30 bg-[#fdf8ec] px-4 py-3 text-sm text-[#7a5b12]">
-          Preview of the admin page. Changes here aren&apos;t saved, and no password is asked. On the live store this page needs your admin password.
-        </p>
+        <p className="mb-6 rounded-2xl bg-muted px-4 py-3 text-sm text-ink-soft">Preview. Changes here aren&apos;t saved.</p>
       )}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="eyebrow">Store admin</p>
-          <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight">Manage your books</h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl font-bold tracking-tight">Store</h1>
         <div className="flex gap-2">
-          <button onClick={() => { setEditing(null); setTab("edit"); }} className="btn-primary">+ Add a book</button>
+          <button onClick={() => { setEditing(null); setTab("edit"); }} className="btn-primary"><Icon name="plus" className="h-[18px] w-[18px]" /> Add book</button>
           {!demo && (
             <button onClick={async () => { await api("/api/admin/logout", { method: "POST" }); setSession("out"); }} className="btn-secondary">Sign out</button>
           )}
@@ -121,22 +117,22 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
           ["Copies sold", totalSales],
         ].map(([k, v]) => (
           <div key={k} className="card px-5 py-4">
-            <p className="text-sm text-ink-faint">{k}</p>
-            <p className="mt-1 text-3xl font-bold tracking-tight">{v}</p>
+            <p className="text-3xl font-bold tracking-tight tabular-nums">{v}</p>
+            <p className="mt-0.5 text-sm text-ink-faint">{k}</p>
           </div>
         ))}
       </div>
 
-      <div className="no-scrollbar mt-8 flex gap-1 overflow-x-auto border-b border-line">
+      <div className="no-scrollbar segmented mt-8 max-w-xl overflow-x-auto">
         {(
           [
             ["books", "Books"],
-            ["edit", editing ? "Edit book" : "Add a book"],
-            ["sale", "Store-wide sale"],
+            ["edit", editing ? "Edit" : "Add"],
+            ["sale", "Sale"],
             ["orders", "Orders"],
           ] as [Tab, string][]
         ).map(([t, l]) => (
-          <button key={t} onClick={() => setTab(t)} className={`-mb-px shrink-0 border-b-2 px-4 py-3 text-sm font-semibold transition ${tab === t ? "border-brand-600 text-brand-700" : "border-transparent text-ink-soft hover:text-ink"}`}>
+          <button key={t} onClick={() => setTab(t)} className={`segment ${tab === t ? "segment-active" : ""}`}>
             {l}
           </button>
         ))}
@@ -155,8 +151,7 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
             {books.length === 0 && (
               <div className="px-6 py-16 text-center">
                 <p className="font-semibold">No books yet</p>
-                <p className="mt-1 text-sm text-ink-soft">Add your first book with its PDF and poster.</p>
-                <button onClick={() => setTab("edit")} className="btn-primary mt-5">+ Add a book</button>
+                <button onClick={() => setTab("edit")} className="btn-primary mt-5">Add your first book</button>
               </div>
             )}
             {books.map((b) => (
@@ -168,7 +163,7 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="ethiopic truncate font-semibold">{b.title}</p>
                     {!b.published && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold text-ink-soft">Hidden</span>}
-                    {b.featured && <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">Featured</span>}
+                    {b.featured && <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Featured</span>}
                     <SaleBadge percent={b.discountPercent} />
                   </div>
                   <p className="ethiopic truncate text-sm text-ink-soft">
@@ -211,7 +206,7 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
         {tab === "orders" && (
           <div className="card overflow-x-auto">
             {demo ? (
-              <p className="px-6 py-16 text-center text-sm text-ink-soft">Orders appear here once buyers pay on the live store.</p>
+              <p className="px-6 py-16 text-center text-sm text-ink-soft">No orders in the preview.</p>
             ) : orders.length === 0 ? (
               <p className="px-6 py-16 text-center text-sm text-ink-soft">No orders yet.</p>
             ) : (
@@ -238,7 +233,7 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
         )}
       </div>
 
-      {toast && <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-lift">{toast}</div>}
+      {toast && <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 glass rounded-full px-6 py-3 text-sm font-semibold">{toast}</div>}
     </div>
   );
 }
@@ -266,9 +261,9 @@ function Login({ configured, onIn }: { configured: boolean; onIn: () => void }) 
         className="card w-full max-w-sm p-8"
       >
         <Logo />
-        <h1 className="mt-6 text-xl font-semibold">Admin sign in</h1>
-        <p className="mt-1 text-sm text-ink-soft">{configured ? "Enter the admin password." : "Set ADMIN_PASSWORD in the server's .env file first."}</p>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-6" placeholder="Password" autoFocus autoComplete="current-password" />
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">Sign in</h1>
+        {!configured && <p className="mt-1 text-sm text-ink-soft">Set ADMIN_PASSWORD in the server&apos;s .env file first.</p>}
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="field mt-6 h-12" placeholder="Password" aria-label="Password" autoFocus autoComplete="current-password" />
         {error && <p className="mt-3 text-sm text-sale">{error}</p>}
         <button className="btn-primary mt-5 w-full" disabled={busy || !password}>{busy ? "Signing in…" : "Sign in"}</button>
       </form>

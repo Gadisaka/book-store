@@ -5,7 +5,7 @@ import { useMemo, useState, useEffect } from "react";
 import type { Book } from "@/lib/types";
 import { CATEGORIES, LANGUAGES } from "@/lib/catalog";
 import BookCard from "./BookCard";
-import { SearchIcon } from "./Header";
+import Icon from "./Icons";
 
 type Sort = "new" | "price-asc" | "price-desc" | "discount" | "title";
 
@@ -21,19 +21,19 @@ export default function Catalog({ books }: { books: Book[] }) {
 
   useEffect(() => setQ(params.get("q") ?? ""), [params]);
 
-  function set(key: string, value: string | null) {
+  function set(key: string, value: string | null, also?: string) {
     const p = new URLSearchParams(params.toString());
+    // Keep what's typed in the search box when another filter changes.
+    if (q.trim()) p.set("q", q.trim());
+    else p.delete("q");
     if (value) p.set(key, value);
     else p.delete(key);
+    if (also) p.delete(also);
     const s = p.toString();
     router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
   }
 
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    books.forEach((b) => m.set(b.category, (m.get(b.category) ?? 0) + 1));
-    return m;
-  }, [books]);
+  const used = useMemo(() => new Set(books.map((b) => b.category)), [books]);
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -57,77 +57,89 @@ export default function Catalog({ books }: { books: Book[] }) {
   }, [books, q, category, lang, sale, sort]);
 
   const active = !!(q || category || lang || sale);
+  const reset = () => {
+    setQ("");
+    router.replace(pathname, { scroll: false });
+  };
+
+  if (!books.length) {
+    return (
+      <div className="py-24 text-center">
+        <p className="text-xl font-semibold text-ink">Coming soon</p>
+        <p className="ethiopic mt-1 text-ink-faint">መጻሕፍት በቅርቡ ይጠብቁ።</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="mt-8">
-      <div className="card sticky top-[72px] z-20 p-3 sm:p-4 lg:top-[84px]">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="relative flex-1">
-            <span className="sr-only">Search</span>
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-faint" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onBlur={() => set("q", q.trim() || null)}
-              onKeyDown={(e) => e.key === "Enter" && set("q", q.trim() || null)}
-              placeholder="Search title, author or topic · ፈልግ"
-              className="field pl-10"
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-3 sm:flex">
-            <select value={lang} onChange={(e) => set("lang", e.target.value || null)} className="field sm:w-40" aria-label="Language">
-              <option value="">All languages</option>
-              {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.en}</option>)}
-            </select>
-            <select value={sort} onChange={(e) => set("sort", e.target.value === "new" ? null : e.target.value)} className="field sm:w-48" aria-label="Sort">
-              <option value="new">Newest first</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="discount">Biggest discount</option>
-              <option value="title">Title A–Z</option>
-            </select>
-          </div>
-        </div>
-        <div className="no-scrollbar -mx-3 mt-3 flex gap-2 overflow-x-auto px-3 sm:-mx-4 sm:px-4">
-          <button onClick={() => set("category", null)} className={`chip shrink-0 ${!category ? "chip-active" : ""}`}>All</button>
-          <button onClick={() => set("sale", sale ? null : "1")} className={`chip shrink-0 ${sale ? "border-sale bg-sale text-white hover:border-sale hover:text-white" : "text-sale"}`}>
-            On sale
-          </button>
-          {CATEGORIES.filter((c) => counts.get(c.slug)).map((c) => (
-            <button key={c.slug} onClick={() => set("category", category === c.slug ? null : c.slug)} className={`chip shrink-0 ${category === c.slug ? "chip-active" : ""}`}>
-              {c.en} <span className={`ethiopic text-xs ${category === c.slug ? "text-white/80" : "text-ink-faint"}`}>{c.am}</span>
+    <div className="mt-6">
+      <div className="glass sticky top-[80px] z-20 rounded-[1.75rem] p-2.5">
+        <label className="relative block">
+          <span className="sr-only">Search</span>
+          <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 h-[18px] w-[18px] -translate-y-1/2 text-ink-faint" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onBlur={() => set("q", q.trim() || null)}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            enterKeyHint="search"
+            placeholder="Title, author or topic · ፈልግ"
+            className="field h-12 rounded-full pr-12 pl-11"
+          />
+          {q && (
+            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute top-1/2 right-1 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:text-ink">
+              <Icon name="close" className="h-4 w-4" />
+            </button>
+          )}
+        </label>
+        <div className="no-scrollbar -mx-2.5 mt-2.5 flex gap-2 overflow-x-auto px-2.5">
+          <button onClick={() => set("category", null, "sale")} aria-pressed={!category && !sale} className={`chip shrink-0 ${!category && !sale ? "chip-active" : ""}`}>All</button>
+          {books.some((b) => b.discountPercent > 0) && (
+            <button onClick={() => set("sale", sale ? null : "1")} aria-pressed={sale} className={`chip shrink-0 ${sale ? "bg-sale text-white hover:bg-sale" : "text-sale"}`}>
+              On sale
+            </button>
+          )}
+          {CATEGORIES.filter((c) => used.has(c.slug)).map((c) => (
+            <button key={c.slug} onClick={() => set("category", category === c.slug ? null : c.slug)} aria-pressed={category === c.slug} className={`chip shrink-0 ${category === c.slug ? "chip-active" : ""}`}>
+              {c.en}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-between text-sm text-ink-soft">
-        <p>
-          <span className="font-semibold text-ink">{shown.length}</span> {shown.length === 1 ? "book" : "books"}
-        </p>
-        {active && (
-          <button
-            onClick={() => {
-              setQ("");
-              router.replace(pathname, { scroll: false });
-            }}
-            className="font-semibold text-brand-700 hover:underline"
-          >
-            Clear filters
-          </button>
-        )}
+      <div className="mt-5 flex min-h-11 items-center gap-2 text-sm text-ink-faint">
+        <p className="mr-auto whitespace-nowrap" aria-live="polite">{shown.length} {shown.length === 1 ? "book" : "books"}</p>
+        <Menu label="Language" value={lang} onChange={(v) => set("lang", v || null)} options={[["", "Language"], ...LANGUAGES.map((l) => [l.code, l.en] as [string, string])]} />
+        <Menu
+          label="Sort"
+          value={sort}
+          onChange={(v) => set("sort", v === "new" ? null : v)}
+          options={[["new", "Newest"], ["price-asc", "Lowest price"], ["price-desc", "Highest price"], ["discount", "Biggest discount"], ["title", "Title"]]}
+        />
       </div>
 
       {shown.length ? (
-        <div className="mt-6 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-7 lg:grid-cols-5">
           {shown.map((b, i) => <BookCard key={b.id} book={b} priority={i < 5} />)}
         </div>
       ) : (
-        <div className="card mt-6 px-6 py-20 text-center">
-          <p className="font-semibold text-ink">No books match your search.</p>
-          <p className="ethiopic mt-1 text-ink-soft">ምንም መጽሐፍ አልተገኘም</p>
+        <div className="py-20 text-center">
+          <p className="text-xl font-semibold text-ink">No matches</p>
+          <p className="ethiopic mt-1 text-ink-faint">ምንም መጽሐፍ አልተገኘም</p>
+          {active && <button onClick={reset} className="btn-primary mt-6">Show all books</button>}
         </div>
       )}
     </div>
+  );
+}
+
+function Menu({ label, value, options, onChange }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  return (
+    <span className="relative">
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} className="h-10 w-full max-w-[9.5rem] appearance-none truncate rounded-full bg-black/[0.06] pr-8 pl-4 text-base font-medium text-ink transition hover:bg-black/10 sm:text-sm">
+      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+    </select>
+    <Icon name="right" className="pointer-events-none absolute top-1/2 right-3 h-3.5 w-3.5 -translate-y-1/2 rotate-90 text-ink-faint" />
+    </span>
   );
 }

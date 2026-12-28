@@ -1,248 +1,179 @@
 import Link from "next/link";
+import Ambient from "@/components/Ambient";
 import BookCard from "@/components/BookCard";
 import BookCover from "@/components/BookCover";
-import { SaleBadge } from "@/components/Price";
 import HeroSearch from "@/components/HeroSearch";
+import Icon, { type IconName } from "@/components/Icons";
 import { getStoreSale, listBooks } from "@/lib/books";
-import { CATEGORIES, formatPrice } from "@/lib/catalog";
+import { CATEGORIES, formatPrice, isEthiopic } from "@/lib/catalog";
 import { saleIsRunning } from "@/lib/pricing";
+import type { Book } from "@/lib/types";
+
+const STEPS: [IconName, string, string][] = [
+  ["book", "Choose a book", "መጽሐፍ ይምረጡ"],
+  ["phone", "Pay with Telebirr or CBE", "ይክፈሉ"],
+  ["download", "Enter the number, download", "ቁጥሩን ያስገቡ፣ ያውርዱ"],
+];
+
+const FAQ = [
+  ["Do I need an account?", "No. Just pay and download."],
+  ["Where do I find the transaction number?", "In the SMS you get after paying."],
+  ["What if I lose my link?", "Enter the same transaction number on the book's page. It works while the link is still valid."],
+  ["How long does the link work?", "Two days, for a few downloads. The PDF is yours to keep."],
+];
 
 export default async function Home() {
   const [books, sale] = await Promise.all([listBooks(), getStoreSale()]);
-  const featured = books.filter((b) => b.featured).slice(0, 8);
-  const onSale = books.filter((b) => b.discountPercent > 0).sort((a, b) => b.discountPercent - a.discountPercent);
+  const featured = books.filter((b) => b.featured).slice(0, 10);
+  const onSale = books.filter((b) => b.discountPercent > 0).sort((a, b) => b.discountPercent - a.discountPercent).slice(0, 10);
   const newest = books.slice(0, 10);
-  const heroBooks = (featured.length >= 3 ? featured : books).slice(0, 3);
-  const counts = new Map<string, number>();
-  books.forEach((b) => counts.set(b.category, (counts.get(b.category) ?? 0) + 1));
-  const cats = CATEGORIES.filter((c) => counts.get(c.slug));
+  const heroPool = featured.length >= 3 ? featured : books;
+  // An odd number keeps the fan of covers symmetrical.
+  const heroBooks = heroPool.slice(0, heroPool.length >= 5 ? 5 : heroPool.length >= 3 ? 3 : 1);
+  const cats = CATEGORIES.filter((c) => books.some((b) => b.category === c.slug));
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60rem_30rem_at_85%_-10%,var(--color-brand-100),transparent_60%),radial-gradient(40rem_24rem_at_-10%_110%,var(--color-brand-50),transparent_60%)]" />
-        <div className="container-page grid items-center gap-12 pt-12 pb-16 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-24">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-surface px-3 py-1 text-xs font-semibold text-brand-700 shadow-sm">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> Instant PDF delivery · ወዲያውኑ ያውርዱ
-            </p>
-            <h1 className="mt-6 font-display text-[2.6rem] leading-[1.05] font-semibold tracking-tight text-ink sm:text-6xl">
-              Ethiopian books,
-              <br />
-              <span className="text-brand-600">ready to read</span> today.
-            </h1>
-            <p className="ethiopic mt-4 text-xl font-semibold text-ink-soft sm:text-2xl">ምርጥ የአማርኛ መጻሕፍት፣ በአንድ ቦታ።</p>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Fiction, history, poetry and more. Pay with Telebirr or CBE, and your PDF download opens as soon as the payment is confirmed. No account needed.
-            </p>
-            <HeroSearch />
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4">
-              {[
-                [String(books.length), "Books", "መጻሕፍት"],
-                [String(cats.length), "Categories", "ዘርፎች"],
-                ["< 1 min", "To download", "ለማውረድ"],
-              ].map(([v, l, a]) => (
-                <div key={l} className="rounded-2xl border border-line bg-surface/80 px-4 py-3 shadow-card">
-                  <dt className="text-2xl font-bold tracking-tight text-ink">{v}</dt>
-                  <dd className="text-xs text-ink-soft">
-                    {l} <span className="ethiopic text-ink-faint">· {a}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="absolute inset-6 -z-10 rounded-[2.5rem] bg-brand-600/10 blur-2xl" />
-            <div className="relative grid grid-cols-3 items-end gap-4 rounded-[2rem] border border-line bg-surface/70 p-6 shadow-lift sm:gap-6 sm:p-8">
-              {heroBooks.map((b, i) => (
-                <Link key={b.id} href={`/books/${b.id}`} className={`group transition duration-300 hover:-translate-y-2 ${i === 1 ? "-translate-y-6 sm:-translate-y-8" : ""}`}>
-                  <BookCover id={b.id} title={b.title} author={b.author} coverUrl={b.coverUrl} size="sm" priority />
-                </Link>
-              ))}
-              <div className="col-span-3 mt-2 flex items-center justify-between rounded-2xl bg-canvas px-4 py-3">
-                <div>
-                  <p className="text-xs text-ink-faint">Editor&apos;s pick</p>
-                  <p className="ethiopic line-clamp-1 font-semibold">{heroBooks[1]?.title ?? heroBooks[0]?.title}</p>
-                </div>
-                {heroBooks[1] && (
-                  <span className="shrink-0 text-sm font-bold text-brand-700">{formatPrice(heroBooks[1].finalPrice)}</span>
-                )}
-              </div>
-            </div>
-          </div>
+      {/* Hero. It runs up behind the floating header so the glass has color to pick up. */}
+      <section className="relative isolate -mt-[68px] pt-[68px]">
+        <Ambient books={heroBooks} />
+        <div className="container-page pt-14 text-center sm:pt-20">
+          <h1 className="text-[2.75rem] leading-[1.04] font-bold tracking-[-0.035em] text-ink sm:text-7xl">
+            Ethiopian books.
+            <br />
+            {books.length ? "Ready to read." : "Coming soon."}
+          </h1>
+          <p className="ethiopic mt-4 text-lg text-ink-soft sm:text-xl">{books.length ? "ምርጥ የአማርኛ መጻሕፍት፣ በአንድ ቦታ።" : "መጻሕፍት በቅርቡ ይጠብቁ።"}</p>
+          {books.length > 0 && <HeroSearch />}
+          {heroBooks.length > 0 && <HeroShelf books={heroBooks} />}
         </div>
       </section>
 
-      {/* Categories */}
-      <section className="container-page">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Browse</p>
-            <h2 className="section-title mt-1">Find your next book</h2>
+      {cats.length > 0 && (
+        <nav className="container-page mt-14" aria-label="Categories">
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center sm:px-0">
+            {cats.map((c) => (
+              <Link key={c.slug} href={`/books?category=${c.slug}`} className="chip min-h-11 shrink-0 px-5">
+                {c.en} <span className="ethiopic text-ink-faint">{c.am}</span>
+              </Link>
+            ))}
           </div>
-          <Link href="/books" className="hidden text-sm font-semibold text-brand-700 hover:underline sm:block">All books →</Link>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {cats.map((c) => (
-            <Link key={c.slug} href={`/books?category=${c.slug}`} className="group card flex items-center justify-between px-5 py-4 transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift">
+        </nav>
+      )}
+
+      {featured.length > 0 && <Shelf title="Featured" href="/books" books={featured} priority />}
+
+      {onSale.length > 0 && (
+        <section className="container-page mt-20">
+          <div className="overflow-hidden rounded-[2rem] bg-ink py-8 text-white sm:py-10">
+            <div className="flex items-end justify-between gap-4 px-6 sm:px-10">
+              <h2 className="text-[1.6rem] leading-tight font-bold tracking-tight sm:text-3xl">{saleIsRunning(sale) ? sale.label : "On sale"}</h2>
+              <Link href="/books?sale=1" className="shrink-0 text-[15px] font-medium text-white/70 transition hover:text-white">See all</Link>
+            </div>
+            <div className="no-scrollbar mt-6 flex snap-x scroll-px-6 gap-5 overflow-x-auto px-6 pb-2 sm:scroll-px-10 sm:px-10">
+              {onSale.map((b) => (
+                <Link key={b.id} href={`/books/${b.id}`} className="flex w-[270px] shrink-0 snap-start items-center gap-4 rounded-3xl bg-white/10 p-4 transition hover:bg-white/15 active:scale-[0.98]">
+                  <div className="w-20 shrink-0">
+                    <BookCover id={b.id} title={b.title} author={b.author} coverUrl={b.coverUrl} size="sm" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className={`line-clamp-2 leading-snug font-semibold ${isEthiopic(b.title) ? "ethiopic" : ""}`}>{b.title}</p>
+                    <p className="mt-2 font-semibold">{formatPrice(b.finalPrice)}</p>
+                    <p className="text-sm text-white/60">
+                      <span className="line-through">{formatPrice(b.price)}</span> · −{b.discountPercent}%
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {newest.length > 0 && <Shelf title="New" href="/books" books={newest} />}
+
+      <section id="how-to-buy" className="container-page mt-20 scroll-mt-24">
+        <h2 className="section-title text-center">Three steps. No account.</h2>
+        <ol className="card mt-8 grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:py-8">
+          {STEPS.map(([icon, title, am]) => (
+            <li key={title} className="flex items-center gap-4 p-5 sm:flex-col sm:px-6 sm:py-2 sm:text-center">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink text-white">
+                <Icon name={icon} className="h-6 w-6" />
+              </span>
               <div>
-                <p className="font-semibold text-ink group-hover:text-brand-700">{c.en}</p>
-                <p className="ethiopic text-sm text-ink-faint">{c.am}</p>
+                <p className="font-semibold">{title}</p>
+                <p className="ethiopic text-sm text-ink-faint">{am}</p>
               </div>
-              <span className="grid h-8 min-w-8 place-items-center rounded-full bg-brand-50 px-2 text-xs font-bold text-brand-700">{counts.get(c.slug)}</span>
-            </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="faq" className="container-page mt-20 scroll-mt-24">
+        <h2 className="section-title text-center">Questions</h2>
+        <div className="card mx-auto mt-8 max-w-2xl divide-y divide-line overflow-hidden">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="group [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 list-none items-center justify-between gap-4 px-5 py-3 font-medium transition hover:bg-black/[0.02]">
+                {q}
+                <Icon name="right" className="h-4 w-4 shrink-0 text-ink-faint transition group-open:rotate-90" />
+              </summary>
+              <p className="px-5 pb-4 text-[15px] text-ink-soft">{a}</p>
+            </details>
           ))}
         </div>
       </section>
+    </>
+  );
+}
 
-      {/* Featured */}
-      {featured.length > 0 && (
-        <section className="container-page mt-20">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">Featured · ተመራጭ</p>
-              <h2 className="section-title mt-1">Readers&apos; favourites</h2>
-            </div>
-            <Link href="/books" className="text-sm font-semibold text-brand-700 hover:underline">See all →</Link>
-          </div>
-          <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-            {featured.map((b, i) => <BookCard key={b.id} book={b} priority={i < 4} />)}
-          </div>
-        </section>
-      )}
+/** Covers fanned out around the featured book, with its price on a glass bar. */
+function HeroShelf({ books }: { books: Book[] }) {
+  const [main, ...rest] = books;
+  // Neighbors alternate sides: 2nd left, 3rd right, 4th far left, 5th far right.
+  const slots = [
+    { book: rest[2], cls: "hidden w-[16%] translate-x-[30%] scale-90 sm:block", z: 0 },
+    { book: rest[0], cls: "w-[25%] translate-x-[16%] sm:w-[19%]", z: 10 },
+    { book: main, cls: "w-[42%] sm:w-[25%]", z: 20 },
+    { book: rest[1], cls: "w-[25%] -translate-x-[16%] sm:w-[19%]", z: 10 },
+    { book: rest[3], cls: "hidden w-[16%] -translate-x-[30%] scale-90 sm:block", z: 0 },
+  ];
+  return (
+    <div className="relative mx-auto mt-14 max-w-4xl">
+      <div className="flex items-center justify-center">
+        {slots.map(({ book, cls, z }) =>
+          book ? (
+            <Link key={book.id} href={`/books/${book.id}`} className={`relative shrink-0 rounded-lg transition duration-300 hover:-translate-y-2 ${cls}`} style={{ zIndex: z }}>
+              <BookCover id={book.id} title={book.title} author={book.author} coverUrl={book.coverUrl} size={book === main ? "lg" : "sm"} priority />
+            </Link>
+          ) : null,
+        )}
+      </div>
+      <Link href={`/books/${main.id}`} className="glass relative z-30 mx-auto -mt-10 flex w-full max-w-sm items-center gap-4 rounded-full py-2 pr-2 pl-6 text-left transition hover:bg-white/75 active:scale-[0.98]">
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate font-semibold ${isEthiopic(main.title) ? "ethiopic leading-snug" : ""}`}>{main.title}</span>
+          <span className={`block truncate text-sm text-ink-soft ${isEthiopic(main.author) ? "ethiopic leading-snug" : ""}`}>{main.author}</span>
+        </span>
+        <span className="btn-primary shrink-0">{formatPrice(main.finalPrice)}</span>
+      </Link>
+    </div>
+  );
+}
 
-      {/* On sale */}
-      {onSale.length > 0 && (
-        <section className="mt-20 bg-surface py-16">
-          <div className="container-page">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <p className="eyebrow text-sale">On sale · ቅናሽ</p>
-                <h2 className="section-title mt-1">
-                  {saleIsRunning(sale) ? sale.label : "Limited-time discounts"}
-                </h2>
-                <p className="mt-2 max-w-xl text-ink-soft">
-                  {saleIsRunning(sale)
-                    ? `Up to ${Math.max(...onSale.map((b) => b.discountPercent))}% off selected books${sale.end ? `, until ${new Date(sale.end).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : ""}.`
-                    : "Selected books at a lower price, for a short time."}
-                </p>
-              </div>
-              <Link href="/books?sale=1" className="btn-secondary self-start lg:self-auto">Shop all deals</Link>
-            </div>
-            <div className="no-scrollbar -mx-4 mt-8 flex snap-x gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-              {onSale.map((b) => (
-                <Link key={b.id} href={`/books/${b.id}`} className="group flex w-[260px] shrink-0 snap-start gap-4 rounded-2xl border border-line bg-canvas p-4 transition hover:border-brand-300 hover:bg-brand-50 sm:w-[320px]">
-                  <div className="w-24 shrink-0">
-                    <BookCover id={b.id} title={b.title} author={b.author} coverUrl={b.coverUrl} size="sm" />
-                  </div>
-                  <div className="flex min-w-0 flex-col">
-                    <SaleBadge percent={b.discountPercent} className="self-start" />
-                    <p className="ethiopic mt-2 line-clamp-2 font-semibold leading-snug group-hover:text-brand-700">{b.title}</p>
-                    <p className="ethiopic line-clamp-1 text-sm text-ink-soft">{b.author}</p>
-                    <div className="mt-auto pt-2">
-                      <span className="font-bold text-sale">{formatPrice(b.finalPrice)}</span>{" "}
-                      <span className="text-sm text-ink-faint line-through">{formatPrice(b.price)}</span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* New arrivals */}
-      <section className="container-page mt-20">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">New arrivals · አዲስ</p>
-            <h2 className="section-title mt-1">Just added</h2>
-          </div>
-          <Link href="/books?sort=new" className="text-sm font-semibold text-brand-700 hover:underline">See all →</Link>
-        </div>
-        <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
-          {newest.map((b) => <BookCard key={b.id} book={b} />)}
-        </div>
-      </section>
-
-      {/* How to buy */}
-      <section id="how-to-buy" className="container-page mt-24 scroll-mt-24">
-        <div className="overflow-hidden rounded-[2rem] bg-brand-800 text-white">
-          <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-[0.9fr_1.1fr] lg:p-16">
-            <div>
-              <p className="text-xs font-semibold tracking-[0.14em] text-brand-200 uppercase">How to buy · እንዴት እንደሚገዙ</p>
-              <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Three steps. No account.</h2>
-              <p className="mt-4 max-w-md text-white/75">
-                Pay from your phone, type the transaction number, and download. We check your payment against the real Telebirr or CBE receipt, so it only takes a moment.
-              </p>
-              <div className="mt-6 flex gap-2">
-                <span className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold">Telebirr</span>
-                <span className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold">CBE Birr / CBE</span>
-              </div>
-            </div>
-            <ol className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              {[
-                ["Choose a book", "መጽሐፍ ይምረጡ", "Open the book's page and see the price and the account to pay."],
-                ["Pay and copy the number", "ይክፈሉ", "Send the amount with Telebirr or CBE. You'll get a transaction number by SMS."],
-                ["Download the PDF", "ያውርዱ", "Paste the number on the book page. Your download link opens right away."],
-              ].map(([t, a, d], i) => (
-                <li key={t} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/10">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-sm font-bold text-brand-800">{i + 1}</span>
-                  <p className="mt-4 font-semibold">{t}</p>
-                  <p className="ethiopic text-sm text-brand-200">{a}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-white/70">{d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* Why */}
-      <section className="container-page mt-20 grid gap-5 md:grid-cols-3">
-        {[
-          ["Made for Amharic", "Every page is set in clear Ge'ez type, on phones and computers.", "M4 6h16M4 12h10M4 18h7"],
-          ["Instant and private", "No sign-up. Your file is delivered by a private link that only you have.", "M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4Z"],
-          ["Keep it forever", "A clean PDF you can read offline, on any device, as often as you like.", "M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"],
-        ].map(([t, d, icon]) => (
-          <div key={t} className="card p-6">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
-            </span>
-            <h3 className="mt-4 font-semibold text-ink">{t}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{d}</p>
+function Shelf({ title, href, books, priority }: { title: string; href: string; books: Book[]; priority?: boolean }) {
+  return (
+    <section className="container-page mt-20">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="section-title">{title}</h2>
+        <Link href={href} className="more-link">See all</Link>
+      </div>
+      <div className="no-scrollbar -mx-5 mt-3 flex snap-x scroll-px-5 gap-5 overflow-x-auto px-5 pt-3 pb-6 sm:-mx-6 sm:scroll-px-6 sm:gap-7 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8">
+        {books.map((b, i) => (
+          <div key={b.id} className="w-[148px] shrink-0 snap-start sm:w-[184px]">
+            <BookCard book={b} priority={priority && i < 5} />
           </div>
         ))}
-      </section>
-
-      {/* FAQ */}
-      <section id="faq" className="container-page mt-20 scroll-mt-24">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p className="eyebrow">Questions · ጥያቄዎች</p>
-            <h2 className="section-title mt-1">Good to know</h2>
-            <p className="mt-3 text-ink-soft">Anything else? Contact the store with your transaction number and we&apos;ll help.</p>
-          </div>
-          <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
-            {[
-              ["Do I need an account?", "No. Pay, enter your transaction number, and download. That's all."],
-              ["What do I get?", "A PDF of the book. You can read it on your phone, tablet or computer."],
-              ["What if I lose the link?", "Enter the same transaction number on the book page again, and you'll get your link back while it's still valid."],
-              ["How long does the link work?", "For two days, and for a few downloads, so you can save it to more than one device."],
-              ["Can I get it by email?", "Yes. After paying, you can send the link to your email."],
-            ].map(([q, a]) => (
-              <details key={q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
-                  {q}
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-ink-soft transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

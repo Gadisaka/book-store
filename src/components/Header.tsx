@@ -1,89 +1,105 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import Icon, { type IconName } from "./Icons";
 import Logo from "./Logo";
 
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/books", label: "All books" },
-  { href: "/books?sale=1", label: "On sale" },
-  { href: "/#how-to-buy", label: "How to buy" },
+const NAV: { href: string; label: string; icon: IconName }[] = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/books", label: "Books", icon: "book" },
+  { href: "/books?sale=1", label: "Sale", icon: "tag" },
+  { href: "/#how-to-buy", label: "Help", icon: "help" },
 ];
 
+function activeHref(path: string, sale: boolean) {
+  if (path === "/") return "/";
+  if (path === "/books") return sale ? "/books?sale=1" : "/books";
+  return "";
+}
+
+function useClean() {
+  return usePathname().replace(/(.)\/$/, "$1");
+}
+
+/** Reads ?sale=1, so it sits inside <Suspense>. */
+function Links({ variant }: { variant: "top" | "tabs" }) {
+  const sale = useSearchParams().get("sale") === "1";
+  return <LinkList variant={variant} active={activeHref(useClean(), sale)} />;
+}
+
+function LinkList({ variant, active }: { variant: "top" | "tabs"; active: string }) {
+  return NAV.map((n) => {
+    const on = n.href === active;
+    return variant === "top" ? (
+      <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`rounded-full px-4 py-2 text-sm font-medium transition ${on ? "bg-black/[0.07] text-ink" : "text-ink-soft hover:text-ink"}`}>
+        {n.label}
+      </Link>
+    ) : (
+      <Link key={n.href} href={n.href} aria-current={on ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-0.5 rounded-full py-2 text-[11px] font-medium transition ${on ? "bg-black/[0.07] text-ink" : "text-ink-soft"}`}>
+        <Icon name={n.icon} className="h-[22px] w-[22px]" />
+        {n.label}
+      </Link>
+    );
+  });
+}
+
 export default function Header() {
-  const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
-  const pathname = usePathname();
-
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-
-  function search(e: React.FormEvent) {
-    e.preventDefault();
-    router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
-  }
+  const path = useClean();
 
   return (
-    <header className={`sticky top-0 z-40 border-b transition ${scrolled ? "border-line bg-surface/90 backdrop-blur-md" : "border-transparent bg-canvas/80 backdrop-blur"}`}>
-      <div className="container-page flex h-16 items-center gap-4 lg:h-[72px]">
-        <Link href="/" aria-label="Home" className="shrink-0">
+    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div className="glass pointer-events-auto mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full pr-2 pl-3.5">
+        <Link href="/" aria-label="Home" className="shrink-0 rounded-full">
           <Logo />
         </Link>
-        <nav className="ml-6 hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium text-ink-soft transition hover:bg-muted hover:text-ink">
-              {n.label}
-            </Link>
-          ))}
+        <nav className="mx-auto hidden items-center gap-1 md:flex" aria-label="Main">
+          <Suspense fallback={<LinkList variant="top" active="" />}>
+            <Links variant="top" />
+          </Suspense>
         </nav>
-        <form onSubmit={search} className="ml-auto hidden w-full max-w-xs md:block">
-          <label className="relative block">
-            <span className="sr-only">Search books</span>
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-faint" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or author · ፈልግ" className="field rounded-full py-2 pl-10 text-sm" />
-          </label>
-        </form>
-        <Link href="/books" className="btn-primary ml-auto hidden px-4 py-2.5 sm:inline-flex md:ml-0">
-          Browse books
-        </Link>
-        <button onClick={() => setOpen((v) => !v)} className="ml-auto grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface sm:ml-0 lg:hidden" aria-label="Menu" aria-expanded={open}>
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-        </button>
-      </div>
-      {open && (
-        <div className="border-t border-line bg-surface lg:hidden">
-          <div className="container-page space-y-1 py-4">
-            <form onSubmit={search} className="mb-3 md:hidden">
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search title or author · ፈልግ" className="field" />
+        {path === "/books" ? (
+          <span className="hidden w-44 md:block lg:w-56" />
+        ) : (
+          <>
+            <form
+              role="search"
+              onSubmit={(e) => {
+                e.preventDefault();
+                router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
+              }}
+              className="hidden w-44 md:block lg:w-56"
+            >
+              <label className="relative block">
+                <span className="sr-only">Search books</span>
+                <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+                <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="field h-10 rounded-full py-0 pl-9 text-sm" />
+              </label>
             </form>
-            {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="block rounded-lg px-3 py-2.5 font-medium text-ink hover:bg-muted">
-                {n.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
+            <Link href="/books" aria-label="Search books" className="ml-auto grid h-11 w-11 place-items-center rounded-full text-ink transition active:bg-black/5 md:hidden">
+              <Icon name="search" className="h-[22px] w-[22px]" />
+            </Link>
+          </>
+        )}
+      </div>
     </header>
   );
 }
 
-export function SearchIcon({ className = "" }: { className?: string }) {
+/** iOS-style tab bar on phones. Book pages show their buy bar here instead. */
+export function TabBar() {
+  const path = useClean();
+  if (path.startsWith("/books/") || path.startsWith("/admin")) return null;
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
+    <nav className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden" aria-label="Tabs">
+      <div className="glass mx-auto flex max-w-sm rounded-full p-1.5">
+        <Suspense fallback={<LinkList variant="tabs" active="" />}>
+          <Links variant="tabs" />
+        </Suspense>
+      </div>
+    </nav>
   );
 }

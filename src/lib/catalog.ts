@@ -44,13 +44,13 @@ export function isEthiopic(text: string): boolean {
 
 /** Stable colour pair for generated covers. */
 const TONES = [
-  ["#1f4d3f", "#e9c46a"],
+  ["#1d1d1f", "#e9c46a"],
   ["#5b2333", "#f2d0a4"],
   ["#22333b", "#c6ac8f"],
   ["#3d348b", "#f7b801"],
   ["#7f4f24", "#ede0d4"],
   ["#264653", "#f4a261"],
-  ["#40513b", "#e5d9b6"],
+  ["#48484a", "#e5e5ea"],
   ["#6d2e46", "#d5b9b2"],
   ["#14213d", "#fca311"],
   ["#2b2d42", "#ef233c"],

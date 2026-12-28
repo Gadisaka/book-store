@@ -1,28 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { SearchIcon } from "./Header";
+import Icon from "./Icons";
 
 export default function HeroSearch() {
   const [q, setQ] = useState("");
   const router = useRouter();
   return (
     <form
+      role="search"
       onSubmit={(e) => {
         e.preventDefault();
         router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
       }}
-      className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
+      className="glass mx-auto mt-8 flex h-14 max-w-md items-center gap-2 rounded-full pr-1.5 pl-5 focus-within:ring-4 focus-within:ring-black/5"
     >
-      <label className="relative flex-1">
-        <span className="sr-only">Search books</span>
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-ink-faint" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or author · በርዕስ ወይም በደራሲ" className="field h-14 rounded-2xl pl-12 text-base shadow-card" />
-      </label>
-      <button className="btn-primary h-14 rounded-2xl px-7 text-base">Search</button>
-      <Link href="/books?sale=1" className="btn-secondary h-14 rounded-2xl px-6 text-base sm:hidden">See deals</Link>
+      <Icon name="search" className="h-5 w-5 shrink-0 text-ink-faint" />
+      <input
+        type="search"
+        aria-label="Search books"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Title or author · ፈልግ"
+        className="h-full min-w-0 flex-1 bg-transparent text-base placeholder:text-ink-faint focus:outline-none"
+      />
+      <button className="btn-primary">Search</button>
     </form>
   );
 }

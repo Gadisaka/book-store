@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-ethiopic";
-import "@fontsource-variable/fraunces";
-import "@fontsource-variable/noto-serif-ethiopic";
 import "./globals.css";
-import Header from "@/components/Header";
+import Header, { TabBar } from "@/components/Header";
 import Footer from "@/components/Footer";
 import SaleBanner from "@/components/SaleBanner";
 import { getStoreSale, usingSamples } from "@/lib/books";
@@ -18,7 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", ...(IS_STATIC ? {} : { images: ["/og"] }) },
 };
 
-export const viewport: Viewport = { themeColor: "#1f7d4e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f5f5f7", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const sale = await getStoreSale();
@@ -27,18 +25,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en">
       <body className="min-h-screen">
         {samples && (
-          <div className="bg-ink text-center text-xs text-white/85">
-            <p className="container-page py-2">
-              {IS_STATIC
-                ? "Preview of the store with sample books. Buying is turned off here."
-                : "Showing sample books: no database is connected yet."}
-            </p>
-          </div>
+          <p className="bg-muted py-1.5 text-center text-xs text-ink-soft">
+            {IS_STATIC ? "Preview with sample books. Buying is off." : "Sample books. No database is connected."}
+          </p>
         )}
         <SaleBanner sale={sale} />
         <Header />
         <main>{children}</main>
         <Footer />
+        <TabBar />
       </body>
     </html>
   );

@@ -15,7 +15,7 @@ const TITLE_SIZE = { sm: "text-[13px]", md: "text-lg", lg: "text-2xl", xl: "text
 
 /** An uploaded poster, or a designed cover generated from the title. */
 export default function BookCover({ id, title, author, coverUrl, size = "md", className = "", priority }: Props) {
-  const frame = `relative aspect-[2/3] w-full overflow-hidden rounded-[6px] shadow-book ${className}`;
+  const frame = `relative aspect-[2/3] w-full overflow-hidden rounded-lg shadow-book ${className}`;
   if (coverUrl) {
     return (
       <div className={frame}>
@@ -47,7 +47,7 @@ export default function BookCover({ id, title, author, coverUrl, size = "md", cl
       <div className="absolute inset-x-0 bottom-[16%] h-px" style={{ background: accent, opacity: 0.7 }} />
       <div className="absolute inset-0 flex flex-col items-center justify-center px-[10%] text-center">
         <p
-          className={`${TITLE_SIZE[size]} ${am ? "ethiopic font-bold leading-snug" : "font-display font-semibold leading-tight"} line-clamp-4 text-balance`}
+          className={`${TITLE_SIZE[size]} ${am ? "ethiopic font-bold leading-snug" : "font-bold leading-tight tracking-tight"} line-clamp-4 text-balance`}
           style={{ color: "#fff" }}
         >
           {title}
