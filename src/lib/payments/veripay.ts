@@ -27,7 +27,6 @@ export class PaymentError extends Error {
 }
 
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "");
-const letters = (s: string | undefined) => (s ?? "").toLowerCase().replace(/[^a-zሀ-፿]/g, "");
 
 function parseAmount(v: unknown): number | undefined {
   if (typeof v === "number") return v;
@@ -70,7 +69,7 @@ export function cleanReference(method: PaymentMethodId, input: string): string {
   throw new PaymentError("A CBE reference starts with FT and has 12 characters, like FT2513001V2G. You can also paste the receipt link.");
 }
 
-/** Key used to stop one receipt being used twice. */
+/** Key for looking up an earlier order from what the buyer typed. */
 export function referenceKey(method: PaymentMethodId, ref: string): string {
   if (method === "cbe") {
     const m = ref.match(/id=(FT[A-Z0-9]{10})/i) ?? ref.match(/^(FT[A-Z0-9]{10})$/i);
@@ -134,7 +133,8 @@ export async function verifyPayment(method: PaymentMethodId, reference: string):
   const json = await callVeripay(body);
   const d = json.data ?? json;
   return {
-    reference: d.reference || reference,
+    // Only an FT number can stand in for a missing one; a pasted link or token can't.
+    reference: d.reference || (/^FT[A-Z0-9]{10}$/.test(reference) ? reference : ""),
     payer: d.payer,
     receiver: d.receiver,
     receiverAccount: d.receiverAccount,
@@ -144,16 +144,59 @@ export async function verifyPayment(method: PaymentMethodId, reference: string):
   };
 }
 
+/**
+ * The receipt's own number, so one payment has one key however it was entered
+ * (a CBE payment can be typed as an FT reference or pasted as either link).
+ */
+export function receiptKey(method: PaymentMethodId, p: VerifiedPayment): string {
+  const ref = String(p.reference ?? "").toUpperCase();
+  const m = method === "cbe" ? ref.trim().match(/^FT[A-Z0-9]{10}(?![A-Z0-9])/) : ref.match(/^[A-Z0-9]{10}$/);
+  if (!m) throw new PaymentError("We couldn't read that receipt's number. Please contact the store with your transaction number.");
+  return m[0];
+}
+
+/**
+ * Receipts hide the middle of the account ("251922***789", "1****8901"), so
+ * the visible start and end must both match the store's account.
+ */
+function accountMatches(method: PaymentMethodId, account: string, shown: string): boolean {
+  const own = digits(account);
+  const forms = [own];
+  if (method === "telebirr") {
+    // The same phone number can be written 0922…, 922… or 251922…
+    const local = own.replace(/^(251|0)(?=[79]\d{8}$)/, "");
+    if (local.length === 9) forms.push(local, `0${local}`, `251${local}`);
+  }
+  const text = shown.replace(/[^\d*xX•]/g, "");
+  const first = text.search(/[*xX•]/);
+  if (first < 0) return text.length >= 4 && forms.includes(text);
+  const head = text.slice(0, first);
+  const tail = text.match(/\d*$/)![0];
+  if (tail.length < 3 || head.length + tail.length < 4) return false;
+  return forms.some((f) => f.length >= head.length + tail.length && f.startsWith(head) && f.endsWith(tail));
+}
+
+/** Same person or business, allowing for a missing middle/last name or a cut-off word. */
+function nameMatches(own: string, shown: string): boolean {
+  const words = (s: string) => s.toLowerCase().split(/[^a-z0-9ሀ-፿]+/).filter(Boolean);
+  const same = (x: string, y: string) => x === y || (Math.min(x.length, y.length) >= 3 && (x.startsWith(y) || y.startsWith(x)));
+  const [a, b] = [words(own), words(shown)];
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length < Math.min(2, a.length) || !short.length) return false;
+  return short.every((w) => long.some((l) => same(w, l)));
+}
+
 /** Checks the receipt was paid to the store, for enough, recently. */
 export function checkPayment(method: PaymentMethodId, p: VerifiedPayment, price: number) {
-  const account = digits(method === "telebirr" ? process.env.STORE_TELEBIRR_NUMBER : process.env.STORE_CBE_ACCOUNT);
+  const account = method === "telebirr" ? process.env.STORE_TELEBIRR_NUMBER : process.env.STORE_CBE_ACCOUNT;
   const name = method === "telebirr" ? process.env.STORE_TELEBIRR_NAME : process.env.STORE_CBE_NAME;
-  const got = digits(p.receiverAccount);
-
-  let toStore = false;
-  if (got.length >= 4 && account.length >= 4) toStore = got.slice(-4) === account.slice(-4);
-  else if (name && p.receiver) toStore = letters(p.receiver) === letters(name) || letters(p.receiver).startsWith(letters(name).slice(0, 8));
-  if (!toStore) throw new PaymentError("That payment didn't go to this store's account. Please check the details above.");
+  if (!account || !name) throw new PaymentError("Payments aren't set up correctly. Please contact the store.", 503);
+  if (!p.receiver || !p.receiverAccount) {
+    throw new PaymentError("We couldn't read who that payment went to. Please contact the store with your transaction number.");
+  }
+  if (!accountMatches(method, account, p.receiverAccount) || !nameMatches(name, p.receiver)) {
+    throw new PaymentError("That payment didn't go to this store's account. Please check the details above.");
+  }
 
   if (p.amount + 0.001 < price) {
     throw new PaymentError(`That payment was ${p.amount} ETB, but the book costs ${price} ETB.`);

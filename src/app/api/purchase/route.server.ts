@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
-import { MongoServerError, ObjectId } from "mongodb";
+import { MongoServerError, ObjectId, type Document, type WithId } from "mongodb";
 import { getBookForSale } from "@/lib/books";
 import { getDb } from "@/lib/db";
 import { emailEnabled } from "@/lib/email";
 import { paymentMethods } from "@/lib/payments/methods";
-import { checkPayment, cleanReference, PaymentError, referenceKey, verifyPayment } from "@/lib/payments/veripay";
+import { checkPayment, cleanReference, PaymentError, receiptKey, referenceKey, verifyPayment } from "@/lib/payments/veripay";
 import type { PaymentMethodId } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -36,13 +36,11 @@ export async function POST(req: Request) {
     if (!item || !item.pdfFileId) throw new PaymentError("This book isn't available right now.", 404);
 
     const reference = cleanReference(method, String(body.reference ?? ""));
-    const key = referenceKey(method, reference);
     const db = await getDb();
     const orders = db.collection("orders");
 
     // The same receipt entered again for the same book gives a fresh link (same limits).
-    const existing = await orders.findOne({ method, reference: key });
-    if (existing) {
+    const reissue = async (existing: WithId<Document>) => {
       if (String(existing.bookId) !== bookId) throw new PaymentError("That payment was already used for another book.", 409);
       if (existing.expiresAt < new Date() || existing.downloads >= existing.limit) {
         throw new PaymentError("That payment was already used and its download link has run out. Please contact the store.", 409);
@@ -50,10 +48,17 @@ export async function POST(req: Request) {
       const { token, tokenHash } = issue();
       await orders.updateOne({ _id: existing._id }, { $set: { tokenHash } });
       return result(token, existing.expiresAt, existing.limit, existing.downloads);
-    }
+    };
+    const typed = await orders.findOne({ method, reference: referenceKey(method, reference) });
+    if (typed) return await reissue(typed);
 
     const price = item.book.finalPrice;
     const payment = await verifyPayment(method, reference);
+    // Orders are stored under the receipt's own number, so a payment counts once
+    // even if it is entered a second time in another form.
+    const key = receiptKey(method, payment);
+    const used = await orders.findOne({ method, reference: key });
+    if (used) return await reissue(used);
     checkPayment(method, payment, price);
 
     const limit = Math.max(1, Number(process.env.DOWNLOAD_LIMIT || 5));

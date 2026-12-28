@@ -52,8 +52,8 @@ Every setting is listed in `.env.example`. The important ones:
 | `SITE_URL` | The store's public address, used in share links and cards. |
 | `VERIPAY_URL` | Your VeriPay address, `https://veripay-1.app.aletcloud.com`. |
 | `VERIPAY_API_KEY` | Your VeriPay API key. |
-| `STORE_TELEBIRR_NUMBER`, `STORE_TELEBIRR_NAME` | The Telebirr account buyers pay. Leave empty to hide Telebirr. |
-| `STORE_CBE_ACCOUNT`, `STORE_CBE_NAME` | The CBE account buyers pay. Leave empty to hide CBE. |
+| `STORE_TELEBIRR_NUMBER`, `STORE_TELEBIRR_NAME` | The Telebirr account buyers pay, with the name as printed on receipts. Telebirr shows only when both are set. |
+| `STORE_CBE_ACCOUNT`, `STORE_CBE_NAME` | The CBE account buyers pay, with the name as printed on receipts. CBE shows only when both are set. |
 
 Never commit `.env`. It is in `.gitignore`.
 
@@ -65,9 +65,10 @@ Never commit `.env`. It is in `.gitignore`.
 3. The server sends it to `POST {VERIPAY_URL}/verify` with your key in the
    `x-veripay-key` header. For a CBE FT reference it sends the last 8 digits of
    the store's CBE account as `suffix`.
-4. The payment is accepted only if it went to the store's account, the amount
-   is at least the book's current price, it is no older than
-   `PAYMENT_MAX_AGE_HOURS`, and the reference hasn't been used before.
+4. The payment is accepted only if the account and the name on the receipt both
+   match the store's, the amount is at least the book's current price, it is no
+   older than `PAYMENT_MAX_AGE_HOURS`, and the receipt's own number hasn't been
+   used before.
 
 To turn it on, put your VeriPay key in `VERIPAY_API_KEY` in the VPS `.env` and
 restart (`pm2 reload book-store --update-env`).
