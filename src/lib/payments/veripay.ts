@@ -1,4 +1,4 @@
-import type { PaymentMethodId } from "../types";
+import type { PaymentMethodId, PaymentMethodInfo } from "../types";
 
 /**
  * Payment check through VeriPay (https://veripay-1.app.aletcloud.com/docs).
@@ -107,7 +107,7 @@ async function callVeripay(body: Record<string, string>): Promise<any> {
   return json;
 }
 
-export async function verifyPayment(method: PaymentMethodId, reference: string): Promise<VerifiedPayment> {
+export async function verifyPayment({ id: method, account }: PaymentMethodInfo, reference: string): Promise<VerifiedPayment> {
   if (method === "telebirr") {
     const json = await callVeripay({ reference });
     const d = json.data ?? json;
@@ -126,7 +126,7 @@ export async function verifyPayment(method: PaymentMethodId, reference: string):
   // CBE: an FT reference needs the 8-digit account suffix (the store's account).
   const body: Record<string, string> = { reference };
   if (/^FT[A-Z0-9]{10}$/.test(reference)) {
-    const acct = digits(process.env.STORE_CBE_ACCOUNT);
+    const acct = digits(account);
     if (acct.length < 8) throw new PaymentError("CBE payments aren't set up yet.", 503);
     body.suffix = acct.slice(-8);
   }
@@ -187,9 +187,7 @@ function nameMatches(own: string, shown: string): boolean {
 }
 
 /** Checks the receipt was paid to the store, for enough, recently. */
-export function checkPayment(method: PaymentMethodId, p: VerifiedPayment, price: number) {
-  const account = method === "telebirr" ? process.env.STORE_TELEBIRR_NUMBER : process.env.STORE_CBE_ACCOUNT;
-  const name = method === "telebirr" ? process.env.STORE_TELEBIRR_NAME : process.env.STORE_CBE_NAME;
+export function checkPayment({ id: method, account, name }: PaymentMethodInfo, p: VerifiedPayment, price: number) {
   if (!account || !name) throw new PaymentError("Payments aren't set up correctly. Please contact the store.", 503);
   if (!p.receiver || !p.receiverAccount) {
     throw new PaymentError("We couldn't read who that payment went to. Please contact the store with your transaction number.");

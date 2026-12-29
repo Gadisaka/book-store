@@ -56,7 +56,8 @@ export default async function BookView({ params }: Props) {
   const moreByAuthor = all.filter((b) => b.id !== book.id && b.author === book.author);
   const am = isEthiopic(book.title);
   const preview = usingSamples();
-  const methods = IS_STATIC || preview ? PREVIEW_METHODS : paymentMethods();
+  // Never ask for money for a book that has no PDF to deliver.
+  const methods = IS_STATIC || preview ? PREVIEW_METHODS : book.fileSize ? await paymentMethods() : [];
 
   const facts = [
     ["Pages", book.pages ? String(book.pages) : undefined],

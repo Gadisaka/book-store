@@ -87,6 +87,9 @@ export interface AdminBook extends Book {
 
 export type PaymentMethodId = "telebirr" | "cbe";
 
+/** Where buyers pay, edited in the admin page. */
+export type StoreAccounts = Record<PaymentMethodId, { account: string; name: string; enabled: boolean }>;
+
 export interface PaymentMethodInfo {
   id: PaymentMethodId;
   label: string;

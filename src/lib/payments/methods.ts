@@ -1,27 +1,30 @@
 import type { PaymentMethodInfo } from "../types";
+import { getAccounts } from "./accounts";
 
-/** Payment methods shown to buyers, from env. Both account and name are needed to check receipts. Server-only. */
-export function paymentMethods(): PaymentMethodInfo[] {
+/** Payment methods shown to buyers. None without a VeriPay key, since payments couldn't be checked. Server-only. */
+export async function paymentMethods(): Promise<PaymentMethodInfo[]> {
+  if (!process.env.VERIPAY_API_KEY) return [];
+  const { telebirr, cbe } = await getAccounts();
   const list: PaymentMethodInfo[] = [];
-  if (process.env.STORE_TELEBIRR_NUMBER && process.env.STORE_TELEBIRR_NAME) {
+  if (telebirr.enabled) {
     list.push({
       id: "telebirr",
       label: "Telebirr",
       labelAm: "ቴሌብር",
       accountLabel: "Telebirr number",
-      account: process.env.STORE_TELEBIRR_NUMBER,
-      name: process.env.STORE_TELEBIRR_NAME,
+      account: telebirr.account,
+      name: telebirr.name,
       referenceHint: "Transaction number from the SMS, e.g. CE2513001X",
     });
   }
-  if (process.env.STORE_CBE_ACCOUNT && process.env.STORE_CBE_NAME) {
+  if (cbe.enabled) {
     list.push({
       id: "cbe",
       label: "CBE",
       labelAm: "ንግድ ባንክ",
       accountLabel: "CBE account",
-      account: process.env.STORE_CBE_ACCOUNT,
-      name: process.env.STORE_CBE_NAME,
+      account: cbe.account,
+      name: cbe.name,
       referenceHint: "FT reference (e.g. FT2513001V2G) or the receipt link",
     });
   }

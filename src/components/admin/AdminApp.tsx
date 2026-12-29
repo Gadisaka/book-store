@@ -5,13 +5,14 @@ import Icon from "../Icons";
 import Logo from "../Logo";
 import BookCover from "../BookCover";
 import { SaleBadge } from "../Price";
+import AccountsPanel from "./AccountsPanel";
 import BookForm from "./BookForm";
 import SalePanel from "./SalePanel";
 import { api } from "./api";
 import { categoryOf, formatPrice } from "@/lib/catalog";
 import type { AdminBook, StoreSale } from "@/lib/types";
 
-type Tab = "books" | "edit" | "sale" | "orders";
+type Tab = "books" | "edit" | "sale" | "orders" | "accounts";
 
 interface Order {
   id: string;
@@ -130,9 +131,10 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
             ["edit", editing ? "Edit" : "Add"],
             ["sale", "Sale"],
             ["orders", "Orders"],
+            ["accounts", "Payments"],
           ] as [Tab, string][]
         ).map(([t, l]) => (
-          <button key={t} onClick={() => setTab(t)} className={`segment ${tab === t ? "segment-active" : ""}`}>
+          <button key={t} onClick={() => setTab(t)} className={`segment max-sm:px-2 max-sm:text-[13px] ${tab === t ? "segment-active" : ""}`}>
             {l}
           </button>
         ))}
@@ -202,6 +204,8 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
         )}
 
         {tab === "sale" && <SalePanel demo={demo} initial={demoSale} onSaved={() => { flash("Sale saved"); load(); }} />}
+
+        {tab === "accounts" && <AccountsPanel demo={demo} onSaved={() => flash("Accounts saved")} />}
 
         {tab === "orders" && (
           <div className="card overflow-x-auto">

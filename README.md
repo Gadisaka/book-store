@@ -70,6 +70,11 @@ Never commit `.env`. It is in `.gitignore`.
    older than `PAYMENT_MAX_AGE_HOURS`, and the receipt's own number hasn't been
    used before.
 
+Edit the Telebirr and CBE accounts in `/admin` under **Payments**. Saving asks for
+the admin password again. Once saved there, the `STORE_*` lines in `.env` are
+ignored. Buyers see payment details only when the VeriPay key is set and the
+book has a PDF.
+
 To turn it on, put your VeriPay key in `VERIPAY_API_KEY` in the VPS `.env` and
 restart (`pm2 reload book-store --update-env`).
 

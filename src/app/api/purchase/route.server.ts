@@ -31,7 +31,8 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const bookId = String(body.bookId ?? "");
     const method = String(body.method ?? "") as PaymentMethodId;
-    if (!paymentMethods().some((m) => m.id === method)) throw new PaymentError("Please choose how you paid.");
+    const store = (await paymentMethods()).find((m) => m.id === method);
+    if (!store) throw new PaymentError("Please choose how you paid.");
     const item = await getBookForSale(bookId);
     if (!item || !item.pdfFileId) throw new PaymentError("This book isn't available right now.", 404);
 
@@ -53,13 +54,13 @@ export async function POST(req: Request) {
     if (typed) return await reissue(typed);
 
     const price = item.book.finalPrice;
-    const payment = await verifyPayment(method, reference);
+    const payment = await verifyPayment(store, reference);
     // Orders are stored under the receipt's own number, so a payment counts once
     // even if it is entered a second time in another form.
     const key = receiptKey(method, payment);
     const used = await orders.findOne({ method, reference: key });
     if (used) return await reissue(used);
-    checkPayment(method, payment, price);
+    checkPayment(store, payment, price);
 
     const limit = Math.max(1, Number(process.env.DOWNLOAD_LIMIT || 5));
     const expiresAt = new Date(Date.now() + Math.max(1, Number(process.env.DOWNLOAD_TTL_HOURS || 48)) * 3600_000);
