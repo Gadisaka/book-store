@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { MongoServerError, ObjectId, type Document, type WithId } from "mongodb";
+import { record, visitorId } from "@/lib/analytics";
 import { getBookForSale } from "@/lib/books";
 import { getDb } from "@/lib/db";
 import { formatPrice } from "@/lib/catalog";
@@ -29,8 +30,14 @@ function result(token: string, expiresAt: Date, limit: number, used: number) {
 }
 
 export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const note = (type: "paid" | "failed", detail?: string) => {
+    const id = String(body.bookId ?? "");
+    const bookId = /^[a-f0-9]{24}$/.test(id) ? id : undefined;
+    // Not awaited: the buyer shouldn't wait for this.
+    void record(req, { visitor: visitorId(body.visitor), type, path: bookId ? `/books/${bookId}` : "/", ...(bookId && { bookId }), ...(detail && { detail }) });
+  };
   try {
-    const body = await req.json().catch(() => ({}));
     const bookId = String(body.bookId ?? "");
     const method = String(body.method ?? "") as PaymentMethodId;
     const store = (await paymentMethods()).find((m) => m.id === method);
@@ -90,10 +97,15 @@ export async function POST(req: Request) {
       throw e;
     }
     void notify(`💰 Book sold\n\n${item.book.title}\n${formatPrice(payment.amount)} by ${store.label}${payment.payer ? `\nPayer: ${payment.payer}` : ""}\nReference: ${key}`);
+    note("paid", store.label);
     return result(token, expiresAt, limit, 0);
   } catch (e) {
-    if (e instanceof PaymentError) return Response.json({ error: e.message }, { status: e.status });
+    if (e instanceof PaymentError) {
+      note("failed", e.message.slice(0, 120));
+      return Response.json({ error: e.message }, { status: e.status });
+    }
     console.error("purchase failed", e);
+    note("failed", "Something went wrong");
     return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
 }

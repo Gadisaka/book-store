@@ -6,6 +6,7 @@ import Header, { TabBar } from "@/components/Header";
 import Footer from "@/components/Footer";
 import HelpChat from "@/components/HelpChat";
 import SaleBanner from "@/components/SaleBanner";
+import Tracker from "@/components/Tracker";
 import { getStoreSale, usingSamples } from "@/lib/books";
 import { IS_STATIC, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/config";
 
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Footer />
         <TabBar />
         {!samples && <HelpChat />}
+        {!samples && <Tracker />}
       </body>
     </html>
   );

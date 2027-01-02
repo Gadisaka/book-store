@@ -36,6 +36,8 @@ async function ensureIndexes(db: Db) {
     db.collection("orders").createIndex({ tokenHash: 1 }, { unique: true, sparse: true }),
     db.collection("chats").createIndex({ tokenHash: 1 }, { unique: true }),
     db.collection("chats").createIndex({ updatedAt: -1 }),
+    // Visit history is deleted after 90 days.
+    db.collection("events").createIndex({ at: 1 }, { expireAfterSeconds: 90 * 86400 }),
     db.collection("pdfs.chunks").createIndex({ files_id: 1, n: 1 }, { unique: true }),
     db.collection("covers.chunks").createIndex({ files_id: 1, n: 1 }, { unique: true }),
   ]);

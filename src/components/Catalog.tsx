@@ -5,6 +5,7 @@ import { useMemo, useState, useEffect } from "react";
 import type { Book } from "@/lib/types";
 import { CATEGORIES, LANGUAGES } from "@/lib/catalog";
 import { matches } from "@/lib/search";
+import { track } from "@/lib/track";
 import BookCard from "./BookCard";
 import Icon from "./Icons";
 
@@ -21,6 +22,14 @@ export default function Catalog({ books }: { books: Book[] }) {
   const sort = (params.get("sort") as Sort) || "new";
 
   useEffect(() => setQ(params.get("q") ?? ""), [params]);
+
+  // Noted once typing pauses.
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    const id = setTimeout(() => track("search", term), 1500);
+    return () => clearTimeout(id);
+  }, [q]);
 
   function set(key: string, value: string | null, also?: string) {
     const p = new URLSearchParams(params.toString());

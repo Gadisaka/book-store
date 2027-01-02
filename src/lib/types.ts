@@ -114,3 +114,25 @@ export interface PaymentMethodInfo {
   name: string;
   referenceHint: string;
 }
+
+/** How far a visitor got. */
+export type VisitorStage = "browsed" | "checkout" | "tried" | "bought";
+
+export interface VisitorRow {
+  id: string;
+  first: string;
+  last: string;
+  source: string;
+  device: "phone" | "computer";
+  stage: VisitorStage;
+  books: string[];
+  steps: { type: string; path: string; book?: string; detail?: string; at: string }[];
+}
+
+export interface VisitorReport {
+  totals: { visitors: number; views: number; checkout: number; tried: number; bought: number };
+  daily: { day: string; visitors: number }[];
+  books: { title: string; viewed: number; checkout: number; bought: number }[];
+  visitors: VisitorRow[];
+  capped: boolean;
+}

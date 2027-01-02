@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/catalog";
+import { track } from "@/lib/track";
 
 /** Glass buy bar on phones. It steps aside while the payment form is on screen. */
 export default function StickyBuy({ title, finalPrice, ethiopic }: { title: string; finalPrice: number; ethiopic: boolean }) {
@@ -20,7 +21,7 @@ export default function StickyBuy({ title, finalPrice, ethiopic }: { title: stri
           <p className={`truncate text-sm font-medium ${ethiopic ? "ethiopic" : ""}`}>{title}</p>
           <p className="font-bold">{formatPrice(finalPrice)}</p>
         </div>
-        <a href="#buy" className="btn-primary shrink-0 px-7">Buy</a>
+        <a href="#buy" onClick={() => track("checkout", "Tapped Buy")} className="btn-primary shrink-0 px-7">Buy</a>
       </div>
     </div>
   );

@@ -9,11 +9,13 @@ import AccountsPanel from "./AccountsPanel";
 import BookForm from "./BookForm";
 import ChatsPanel from "./ChatsPanel";
 import SalePanel from "./SalePanel";
+import VisitorsPanel from "./VisitorsPanel";
+import { OWNER_KEY } from "@/lib/track";
 import { api } from "./api";
 import { categoryOf, formatPrice } from "@/lib/catalog";
 import type { AdminBook, ChatSummary, StoreSale } from "@/lib/types";
 
-type Tab = "books" | "edit" | "sale" | "orders" | "chats" | "accounts";
+type Tab = "visitors" | "books" | "edit" | "sale" | "orders" | "chats" | "accounts";
 
 interface Order {
   id: string;
@@ -69,6 +71,11 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
   useEffect(() => {
     if (session === "in") load();
   }, [session, load]);
+
+  // Stop counting this browser as a visitor once its owner has signed in.
+  useEffect(() => {
+    if (!demo && session === "in") try { localStorage.setItem(OWNER_KEY, "1"); } catch {}
+  }, [demo, session]);
 
   const loadChats = useCallback(() => {
     api<{ chats: ChatSummary[] }>("/api/admin/chats").then((r) => setChats(r.chats)).catch(() => {});
@@ -137,10 +144,11 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
         ))}
       </div>
 
-      <div className="no-scrollbar segmented mt-8 max-w-xl overflow-x-auto">
+      <div className="no-scrollbar segmented mt-8 max-w-2xl overflow-x-auto">
         {(
           [
             ["books", "Books"],
+            ["visitors", "Visitors"],
             ["edit", editing ? "Edit" : "Add"],
             ["sale", "Sale"],
             ["orders", "Orders"],
@@ -217,6 +225,8 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
             }}
           />
         )}
+
+        {tab === "visitors" && <VisitorsPanel demo={demo} />}
 
         {tab === "sale" && <SalePanel demo={demo} initial={demoSale} onSaved={() => { flash("Sale saved"); load(); }} />}
 

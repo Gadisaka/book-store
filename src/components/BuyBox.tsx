@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PaymentMethodId, PaymentMethodInfo } from "@/lib/types";
 import { formatPrice } from "@/lib/catalog";
 import { withBase } from "@/lib/config";
@@ -9,6 +9,7 @@ import PaidPopup from "./PaidPopup";
 import TelebirrLogo from "./TelebirrLogo";
 import { extractReference } from "@/lib/payments/reference";
 import { OPEN_HELP } from "./HelpChat";
+import { track, visitor } from "@/lib/track";
 
 interface Props {
   bookId: string;
@@ -44,11 +45,20 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
     } catch {}
   }, [storeKey]);
 
+  const started = useRef(new Set<string>());
+  /** Notes the first time someone takes each step towards paying. */
+  function checkout(step: string) {
+    if (preview || started.current.has(step)) return;
+    started.current.add(step);
+    track("checkout", step);
+  }
+
   const m = methods.find((x) => x.id === method);
   const [found, setFound] = useState(false);
 
   /** Keeps only the transaction number from a pasted SMS; the rest never leaves the phone. */
   function takeMessage(value: string) {
+    if (value.trim()) checkout("Entered a transaction number");
     const ref = method && value.trim().length > 20 ? extractReference(method, value) : null;
     if (!ref) return false;
     setReference(ref);
@@ -58,6 +68,7 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
   }
 
   async function copy(text: string, key: string) {
+    checkout("Copied the account number");
     try {
       await navigator.clipboard.writeText(text.replace(/\s/g, ""));
       setCopied(key);
@@ -70,11 +81,12 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
     if (preview || !method || !reference.trim()) return;
     setBusy(true);
     setError("");
+    track("pay", method);
     try {
       const res = await fetch(withBase("/api/purchase"), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ bookId, method, reference }),
+        body: JSON.stringify({ bookId, method, reference, visitor: visitor() }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "We couldn't verify that payment.");
@@ -112,7 +124,7 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
                 type="button"
                 key={x.id}
                 aria-pressed={method === x.id}
-                onClick={() => { setMethod(x.id); setError(""); setReference(""); setFound(false); }}
+                onClick={() => { checkout(`Chose ${x.label}`); setMethod(x.id); setError(""); setReference(""); setFound(false); }}
                 className={`segment ${method === x.id ? "segment-active" : ""}`}
               >
                 {x.id === "telebirr" ? <TelebirrLogo className="mx-auto h-8" /> : x.label}
