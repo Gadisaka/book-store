@@ -74,21 +74,33 @@ async function callVeripay(body: Record<string, string>): Promise<any> {
   const base = (process.env.VERIPAY_URL || "https://veripay-1.app.aletcloud.com").replace(/\/$/, "");
   const key = process.env.VERIPAY_API_KEY;
   if (!key) throw new PaymentError("Payments aren't set up yet. Please try again later.", 503);
-  let res: Response;
-  try {
-    res = await fetch(`${base}/verify`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-veripay-key": key },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(50_000),
-      cache: "no-store",
-    });
-  } catch {
-    throw new PaymentError("We couldn't reach the payment checker. Please try again in a minute.", 502);
+  // VeriPay reaches Telebirr through relays that drop out, and then answers
+  // "not found" for a real receipt. A lookup changes nothing, so try again.
+  const started = Date.now();
+  let res: Response | undefined;
+  let json: any = {};
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(`${base}/verify`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-veripay-key": key },
+        body: JSON.stringify(body),
+        // Kept under the proxies' time limit, whatever the number of tries.
+        signal: AbortSignal.timeout(Math.min(50_000, 75_000 - (Date.now() - started))),
+        cache: "no-store",
+      });
+      json = await res.json().catch(() => ({}));
+    } catch {
+      res = undefined;
+    }
+    const flaky = !res || [404, 422, 500, 502].includes(res.status);
+    if (!flaky || attempt >= 3 || Date.now() - started > 30_000) break;
+    console.warn("veripay retry", attempt, res?.status ?? "unreachable");
+    await new Promise((r) => setTimeout(r, 1500));
   }
-  const json = await res.json().catch(() => ({}));
+  if (!res) throw new PaymentError("We couldn't reach the payment checker. Please try again in a minute.", 502);
   if (!res.ok || json?.success === false) {
-    if (res.status === 404) throw new PaymentError("We couldn't find that transaction. Check the number and try again.", 404);
+    if (res.status === 404) throw new PaymentError("We couldn't find that transaction yet. Check the number, wait a minute and try again.", 404);
     if (res.status === 429) throw new PaymentError("Too many checks right now. Please try again in a minute.", 429);
     if (res.status === 401 || res.status === 403) throw new PaymentError("Payments aren't set up correctly. Please contact the store.", 503);
     if (res.status >= 500) throw new PaymentError("The bank's receipt service is slow right now. Please try again shortly.", 502);

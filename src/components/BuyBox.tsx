@@ -157,7 +157,7 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
             )}
           </button>
           <p className="flex items-center justify-center gap-1.5 text-xs text-ink-faint">
-            {preview ? "Buying is off in this preview." : busy ? "This can take up to 30 seconds." : <><Icon name="shield" className="h-4 w-4" /> Checked with your bank receipt</>}
+            {preview ? "Buying is off in this preview." : busy ? "This can take up to a minute. Keep this page open." : <><Icon name="shield" className="h-4 w-4" /> Checked with your bank receipt</>}
           </p>
         </form>
       )}
