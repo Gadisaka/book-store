@@ -13,6 +13,7 @@ import ShareButtons from "@/components/ShareButtons";
 import StickyBuy from "@/components/StickyBuy";
 import { getBook, listBooks, usingSamples } from "@/lib/books";
 import { categoryOf, formatPrice, formatSize, isEthiopic, languageOf } from "@/lib/catalog";
+import { fakeSold } from "@/lib/fake-sold";
 import { IS_STATIC } from "@/lib/config";
 import type { Book } from "@/lib/types";
 import { paymentMethods, PREVIEW_METHODS } from "@/lib/payments/methods";
@@ -112,6 +113,7 @@ export default async function BookView({ params }: Props) {
                   {book.discountPercent}% off{book.saleEndsAt && <> · <Countdown until={book.saleEndsAt} /></>}
                 </p>
               )}
+              <p className="mt-2 text-sm text-ink-faint/70">{fakeSold(book.id, book.title).toLocaleString()}+ purchased</p>
 
               <dl className="mt-6 flex divide-x divide-black/10 border-y border-black/10 py-3">
                 {facts.map(([k, v]) => (
