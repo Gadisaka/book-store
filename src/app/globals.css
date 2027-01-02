@@ -141,3 +141,29 @@
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* "Payment confirmed" pop-up: the card rises, the green disc springs in, the tick draws. */
+.paid-card[open] {
+  animation: paid-rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.paid-disc {
+  transform-origin: center;
+  animation: paid-pop 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+.paid-tick {
+  stroke-dasharray: 1;
+  animation: paid-draw 0.4s 0.55s ease-out both;
+}
+@keyframes paid-rise {
+  from { opacity: 0; transform: translateY(2rem) scale(0.94); }
+}
+@keyframes paid-pop {
+  from { transform: scale(0); }
+}
+@keyframes paid-draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paid-card[open], .paid-disc, .paid-tick { animation: none; }
+}

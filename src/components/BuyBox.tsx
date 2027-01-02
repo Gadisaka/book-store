@@ -5,6 +5,7 @@ import type { PaymentMethodId, PaymentMethodInfo } from "@/lib/types";
 import { formatPrice } from "@/lib/catalog";
 import { withBase } from "@/lib/config";
 import Icon from "./Icons";
+import PaidPopup from "./PaidPopup";
 import TelebirrLogo from "./TelebirrLogo";
 import { extractReference } from "@/lib/payments/reference";
 import { OPEN_HELP } from "./HelpChat";
@@ -32,6 +33,8 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  // Only for a payment confirmed just now, not one remembered from an earlier visit.
+  const [justPaid, setJustPaid] = useState(false);
   const storeKey = `purchase:${bookId}`;
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "We couldn't verify that payment.");
       setResult(json);
+      setJustPaid(true);
       localStorage.setItem(storeKey, JSON.stringify(json));
     } catch (err) {
       setError((err as Error).message);
@@ -84,7 +88,14 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
     }
   }
 
-  if (result) return <Success result={result} title={title} onReset={() => { localStorage.removeItem(storeKey); setResult(null); setReference(""); }} />;
+  if (result) {
+    return (
+      <>
+        <Success result={result} title={title} onReset={() => { localStorage.removeItem(storeKey); setResult(null); setReference(""); }} />
+        {justPaid && <PaidPopup title={title} downloadUrl={withBase(result.downloadUrl)} onClose={() => setJustPaid(false)} />}
+      </>
+    );
+  }
 
   return (
     <div className="glass overflow-hidden rounded-[1.75rem] p-5">
