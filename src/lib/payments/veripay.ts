@@ -1,4 +1,5 @@
 import type { PaymentMethodId, PaymentMethodInfo } from "../types";
+import { extractReference } from "./reference";
 
 /**
  * Payment check through VeriPay (https://veripay-1.app.aletcloud.com/docs).
@@ -47,26 +48,15 @@ function parseDate(v: unknown): Date | undefined {
   return Number.isFinite(t) ? new Date(t) : undefined;
 }
 
-/** Cleans what the buyer typed. Returns the reference to send to VeriPay. */
+/** Cleans what the buyer sent. Returns the reference to send to VeriPay. */
 export function cleanReference(method: PaymentMethodId, input: string): string {
-  const v = input.trim();
-  if (method === "telebirr") {
-    const ref = v.toUpperCase().replace(/\s/g, "");
-    if (!/^[A-Z0-9]{10}$/.test(ref)) throw new PaymentError("A Telebirr transaction number has 10 letters and numbers, like CE2513001X.");
-    return ref;
-  }
-  // CBE: FT reference, or the receipt link from the SMS / app.
-  if (/^https?:\/\//i.test(v)) {
-    const url = new URL(v);
-    if (!/^(apps\.cbe\.com\.et|mbreciept\.cbe\.com\.et)$/i.test(url.hostname)) {
-      throw new PaymentError("Please paste the CBE receipt link from your SMS, or the FT reference.");
-    }
-    return v;
-  }
-  const ref = v.toUpperCase().replace(/\s/g, "");
-  if (/^FT[A-Z0-9]{10}$/.test(ref)) return ref;
-  if (/^[A-Za-z0-9-]{15,40}$/.test(v)) return v; // new CBE receipt token
-  throw new PaymentError("A CBE reference starts with FT and has 12 characters, like FT2513001V2G. You can also paste the receipt link.");
+  const ref = extractReference(method, input);
+  if (ref) return ref;
+  throw new PaymentError(
+    method === "telebirr"
+      ? "We couldn't find the transaction number. Paste your telebirr SMS, or the 10-character number."
+      : "We couldn't find the reference. Paste your CBE SMS, the receipt link or the FT number.",
+  );
 }
 
 /** Key for looking up an earlier order from what the buyer typed. */

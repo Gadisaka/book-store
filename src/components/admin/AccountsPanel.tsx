@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import TelebirrLogo from "../TelebirrLogo";
 import type { PaymentMethodId, StoreAccounts } from "@/lib/types";
 
 interface State {
@@ -72,7 +73,7 @@ export default function AccountsPanel({ demo, onSaved }: { demo: boolean; onSave
         return (
           <section key={m.id} className="card p-6">
             <div className="flex items-center justify-between gap-4">
-              <h2 className="font-semibold">{m.title}</h2>
+              <h2 className="font-semibold">{m.id === "telebirr" ? <TelebirrLogo className="h-9" /> : m.title}</h2>
               <label className="flex shrink-0 items-center gap-3 text-sm font-semibold">
                 <input type="checkbox" checked={a.enabled} onChange={(e) => set(m.id, { enabled: e.target.checked })} className="switch" aria-label={`Accept ${m.title}`} />
                 {a.enabled ? "On" : "Off"}

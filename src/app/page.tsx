@@ -8,11 +8,12 @@ import { getStoreSale, listBooks } from "@/lib/books";
 import { CATEGORIES, formatPrice, isEthiopic } from "@/lib/catalog";
 import { saleIsRunning } from "@/lib/pricing";
 import type { Book } from "@/lib/types";
+import TelebirrLogo from "@/components/TelebirrLogo";
 
 const STEPS: [IconName, string, string][] = [
   ["book", "Choose a book", "መጽሐፍ ይምረጡ"],
-  ["phone", "Pay with Telebirr or CBE", "ይክፈሉ"],
-  ["download", "Enter the number, download", "ቁጥሩን ያስገቡ፣ ያውርዱ"],
+  ["phone", "Pay with telebirr or CBE", "ይክፈሉ"],
+  ["download", "Paste the SMS, download", "መልዕክቱን ይለጥፉ፣ ያውርዱ"],
 ];
 
 const FAQ = [
@@ -103,6 +104,7 @@ export default async function Home() {
               <div>
                 <p className="font-semibold">{title}</p>
                 <p className="ethiopic text-sm text-ink-faint">{am}</p>
+                {icon === "phone" && <TelebirrLogo className="mt-2 h-9 sm:mx-auto" />}
               </div>
             </li>
           ))}

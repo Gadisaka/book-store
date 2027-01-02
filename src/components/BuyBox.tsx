@@ -5,6 +5,8 @@ import type { PaymentMethodId, PaymentMethodInfo } from "@/lib/types";
 import { formatPrice } from "@/lib/catalog";
 import { withBase } from "@/lib/config";
 import Icon from "./Icons";
+import TelebirrLogo from "./TelebirrLogo";
+import { extractReference } from "@/lib/payments/reference";
 import { OPEN_HELP } from "./HelpChat";
 
 interface Props {
@@ -40,6 +42,17 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
   }, [storeKey]);
 
   const m = methods.find((x) => x.id === method);
+  const [found, setFound] = useState(false);
+
+  /** Keeps only the transaction number from a pasted SMS; the rest never leaves the phone. */
+  function takeMessage(value: string) {
+    const ref = method && value.trim().length > 20 ? extractReference(method, value) : null;
+    if (!ref) return false;
+    setReference(ref);
+    setFound(ref !== value.trim());
+    setError("");
+    return true;
+  }
 
   async function copy(text: string, key: string) {
     try {
@@ -88,10 +101,10 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
                 type="button"
                 key={x.id}
                 aria-pressed={method === x.id}
-                onClick={() => { setMethod(x.id); setError(""); }}
+                onClick={() => { setMethod(x.id); setError(""); setReference(""); setFound(false); }}
                 className={`segment ${method === x.id ? "segment-active" : ""}`}
               >
-                {x.label}
+                {x.id === "telebirr" ? <TelebirrLogo className="mx-auto h-8" /> : x.label}
               </button>
             ))}
           </div>
@@ -115,12 +128,13 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
           )}
 
           <div>
-            <label htmlFor="ref" className="label">Transaction number <span className="ethiopic font-normal text-ink-faint">የግብይት ቁጥር</span></label>
+            <label htmlFor="ref" className="label">Transaction number or SMS <span className="ethiopic font-normal text-ink-faint">የግብይት ቁጥር</span></label>
             <input
               id="ref"
               value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              placeholder={method === "cbe" ? "FT2513001V2G" : "CE2513001X"}
+              onChange={(e) => { if (!takeMessage(e.target.value)) { setReference(e.target.value); setFound(false); } }}
+              onPaste={(e) => { if (takeMessage(e.clipboardData.getData("text"))) e.preventDefault(); }}
+              placeholder={method === "cbe" ? "Paste SMS or FT2513001V2G" : "Paste SMS or CE2513001X"}
               aria-describedby="ref-hint"
               autoComplete="off"
               autoCapitalize="characters"
@@ -128,7 +142,7 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
               className="field h-12 bg-white/70"
               disabled={preview}
             />
-            <p id="ref-hint" className="mt-1.5 text-xs text-ink-faint">{method === "cbe" ? "FT reference or receipt link" : "From your payment SMS"}</p>
+            <p id="ref-hint" className={`mt-1.5 text-xs ${found ? "font-medium text-ink" : "text-ink-faint"}`} aria-live="polite">{found ? "Found it in your message." : method === "cbe" ? "Paste the whole SMS, the FT number or the receipt link" : "Paste the whole SMS or just the number"}</p>
           </div>
 
           {error && <p className="rounded-2xl bg-sale-soft px-4 py-3 text-sm font-medium text-sale" role="alert">{error}</p>}

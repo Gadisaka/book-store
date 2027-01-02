@@ -60,8 +60,9 @@ Never commit `.env`. It is in `.gitignore`.
 ## Payments with VeriPay
 
 1. The book page shows the store's Telebirr number or CBE account and the price.
-2. The buyer pays, then enters the reference: the Telebirr transaction number,
-   or for CBE the FT reference or the receipt link.
+2. The buyer pays, then pastes the bank SMS (only the reference is taken from
+   it) or types it: the Telebirr transaction number, or for CBE the FT reference
+   or the receipt link.
 3. The server sends it to `POST {VERIPAY_URL}/verify` with your key in the
    `x-veripay-key` header. For a CBE FT reference it sends the last 8 digits of
    the store's CBE account as `suffix`.
