@@ -7,12 +7,13 @@ import BookCover from "../BookCover";
 import { SaleBadge } from "../Price";
 import AccountsPanel from "./AccountsPanel";
 import BookForm from "./BookForm";
+import ChatsPanel from "./ChatsPanel";
 import SalePanel from "./SalePanel";
 import { api } from "./api";
 import { categoryOf, formatPrice } from "@/lib/catalog";
-import type { AdminBook, StoreSale } from "@/lib/types";
+import type { AdminBook, ChatSummary, StoreSale } from "@/lib/types";
 
-type Tab = "books" | "edit" | "sale" | "orders" | "accounts";
+type Tab = "books" | "edit" | "sale" | "orders" | "chats" | "accounts";
 
 interface Order {
   id: string;
@@ -35,6 +36,7 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
   const [books, setBooks] = useState<AdminBook[]>(demoBooks);
   const [editing, setEditing] = useState<AdminBook | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [chats, setChats] = useState<ChatSummary[]>([]);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
@@ -67,6 +69,17 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
   useEffect(() => {
     if (session === "in") load();
   }, [session, load]);
+
+  const loadChats = useCallback(() => {
+    api<{ chats: ChatSummary[] }>("/api/admin/chats").then((r) => setChats(r.chats)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (demo || session !== "in") return;
+    loadChats();
+    const id = setInterval(loadChats, 10_000);
+    return () => clearInterval(id);
+  }, [demo, session, loadChats]);
 
   useEffect(() => {
     if (tab === "orders" && !demo && session === "in") {
@@ -131,11 +144,13 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
             ["edit", editing ? "Edit" : "Add"],
             ["sale", "Sale"],
             ["orders", "Orders"],
+            ["chats", "Chats"],
             ["accounts", "Payments"],
           ] as [Tab, string][]
         ).map(([t, l]) => (
-          <button key={t} onClick={() => setTab(t)} className={`segment max-sm:px-2 max-sm:text-[13px] ${tab === t ? "segment-active" : ""}`}>
+          <button key={t} onClick={() => setTab(t)} className={`segment max-sm:px-1.5 max-sm:text-xs ${tab === t ? "segment-active" : ""}`}>
             {l}
+            {t === "chats" && chats.some((c) => c.unread) && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-sale align-middle" aria-label="new messages" />}
           </button>
         ))}
       </div>
@@ -206,6 +221,8 @@ export default function AdminApp({ demo, demoBooks, demoSale }: { demo: boolean;
         {tab === "sale" && <SalePanel demo={demo} initial={demoSale} onSaved={() => { flash("Sale saved"); load(); }} />}
 
         {tab === "accounts" && <AccountsPanel demo={demo} onSaved={() => flash("Accounts saved")} />}
+
+        {tab === "chats" && <ChatsPanel demo={demo} chats={chats} reload={loadChats} />}
 
         {tab === "orders" && (
           <div className="card overflow-x-auto">

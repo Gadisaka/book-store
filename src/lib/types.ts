@@ -90,6 +90,21 @@ export type PaymentMethodId = "telebirr" | "cbe";
 /** Where buyers pay, edited in the admin page. */
 export type StoreAccounts = Record<PaymentMethodId, { account: string; name: string; enabled: boolean }>;
 
+export interface ChatMessage<T = string> {
+  from: "user" | "admin";
+  text: string;
+  at: T;
+}
+
+export interface ChatSummary {
+  id: string;
+  lastText: string;
+  lastFrom: "user" | "admin";
+  unread: number;
+  page: string;
+  updatedAt: string;
+}
+
 export interface PaymentMethodInfo {
   id: PaymentMethodId;
   label: string;

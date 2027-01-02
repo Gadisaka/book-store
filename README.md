@@ -78,6 +78,19 @@ book has a PDF.
 To turn it on, put your VeriPay key in `VERIPAY_API_KEY` in the VPS `.env` and
 restart (`pm2 reload book-store --update-env`).
 
+## Help chat and Telegram alerts
+
+Visitors can send a message from the round help button or from the payment box.
+Reply in `/admin` under **Chats**; the reply shows in the same browser the
+message came from.
+
+To get new messages, sales and a Monday 9:00 report in Telegram, create a bot
+with [@BotFather](https://t.me/BotFather), then on the server run:
+
+```bash
+cd ~/book-store && node scripts/telegram-setup.mjs
+```
+
 ## MongoDB Atlas
 
 1. Create a free cluster and a database user.

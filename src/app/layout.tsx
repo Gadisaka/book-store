@@ -4,6 +4,7 @@ import "@fontsource-variable/noto-sans-ethiopic";
 import "./globals.css";
 import Header, { TabBar } from "@/components/Header";
 import Footer from "@/components/Footer";
+import HelpChat from "@/components/HelpChat";
 import SaleBanner from "@/components/SaleBanner";
 import { getStoreSale, usingSamples } from "@/lib/books";
 import { IS_STATIC, SITE_NAME, SITE_TAGLINE, siteUrl } from "@/lib/config";
@@ -34,6 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main>{children}</main>
         <Footer />
         <TabBar />
+        {!samples && <HelpChat />}
       </body>
     </html>
   );

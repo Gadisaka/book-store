@@ -5,6 +5,7 @@ import type { PaymentMethodId, PaymentMethodInfo } from "@/lib/types";
 import { formatPrice } from "@/lib/catalog";
 import { withBase } from "@/lib/config";
 import Icon from "./Icons";
+import { OPEN_HELP } from "./HelpChat";
 
 interface Props {
   bookId: string;
@@ -146,7 +147,16 @@ export default function BuyBox({ bookId, title, finalPrice, methods, preview }: 
           </p>
         </form>
       )}
+      {!preview && <HelpLink />}
     </div>
+  );
+}
+
+function HelpLink() {
+  return (
+    <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_HELP))} className="mt-2 flex min-h-11 w-full items-center justify-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink">
+      <Icon name="help" className="h-4 w-4" /> Need help paying?
+    </button>
   );
 }
 
@@ -203,6 +213,7 @@ function Success({ result, title, onReset }: { result: Result; title: string; on
           </form>
         )}
         <button onClick={onReset} className="min-h-11 w-full text-center text-sm text-ink-faint hover:text-ink">Use another transaction number</button>
+        <HelpLink />
       </div>
     </div>
   );

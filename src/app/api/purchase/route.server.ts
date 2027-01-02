@@ -2,7 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { MongoServerError, ObjectId, type Document, type WithId } from "mongodb";
 import { getBookForSale } from "@/lib/books";
 import { getDb } from "@/lib/db";
+import { formatPrice } from "@/lib/catalog";
 import { emailEnabled } from "@/lib/email";
+import { notify } from "@/lib/telegram";
 import { paymentMethods } from "@/lib/payments/methods";
 import { checkPayment, cleanReference, PaymentError, receiptKey, referenceKey, verifyPayment } from "@/lib/payments/veripay";
 import type { PaymentMethodId } from "@/lib/types";
@@ -87,6 +89,7 @@ export async function POST(req: Request) {
       if (e instanceof MongoServerError && e.code === 11000) throw new PaymentError("That payment was already used.", 409);
       throw e;
     }
+    void notify(`💰 Book sold\n\n${item.book.title}\n${formatPrice(payment.amount)} by ${store.label}${payment.payer ? `\nPayer: ${payment.payer}` : ""}\nReference: ${key}`);
     return result(token, expiresAt, limit, 0);
   } catch (e) {
     if (e instanceof PaymentError) return Response.json({ error: e.message }, { status: e.status });

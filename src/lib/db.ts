@@ -34,6 +34,8 @@ async function ensureIndexes(db: Db) {
     db.collection("books").createIndex({ published: 1, createdAt: -1 }),
     db.collection("orders").createIndex({ method: 1, reference: 1 }, { unique: true }),
     db.collection("orders").createIndex({ tokenHash: 1 }, { unique: true, sparse: true }),
+    db.collection("chats").createIndex({ tokenHash: 1 }, { unique: true }),
+    db.collection("chats").createIndex({ updatedAt: -1 }),
     db.collection("pdfs.chunks").createIndex({ files_id: 1, n: 1 }, { unique: true }),
     db.collection("covers.chunks").createIndex({ files_id: 1, n: 1 }, { unique: true }),
   ]);

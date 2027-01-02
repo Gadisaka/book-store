@@ -26,3 +26,18 @@ export function guardPassword(req: Request): Response | null {
 export function passwordOk(req: Request) {
   tries.delete(who(req));
 }
+
+const hits = new Map<string, { n: number; until: number }>();
+
+/** True once this visitor has done `what` more than `max` times in the window. */
+export function tooMany(req: Request, what: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (v.until < now) hits.delete(k);
+  const key = `${what}:${who(req)}`;
+  const t = hits.get(key);
+  if (!t || t.until < now) {
+    hits.set(key, { n: 1, until: now + windowMs });
+    return false;
+  }
+  return ++t.n > max;
+}
