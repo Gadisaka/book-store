@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Icon, { type IconName } from "./Icons";
 import Logo from "./Logo";
 
@@ -49,11 +50,28 @@ export default function Header() {
   const [q, setQ] = useState("");
   const router = useRouter();
   const path = useClean();
+  const [open, setOpen] = useState(false);
+  const phoneInput = useRef<HTMLInputElement>(null);
+
+  const search = (e: React.FormEvent) => {
+    e.preventDefault();
+    setOpen(false);
+    router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
+    setQ("");
+  };
 
   return (
     <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3 sm:px-5">
       <div className="glass pointer-events-auto mx-auto flex h-14 max-w-6xl items-center gap-3 rounded-full pr-2 pl-3.5">
-        <Link href="/" aria-label="Home" className="shrink-0 rounded-full">
+        {open && path !== "/books" && (
+          <form role="search" onSubmit={search} className="flex min-w-0 flex-1 items-center gap-1 md:hidden">
+            <input ref={phoneInput} type="search" enterKeyHint="search" aria-label="Search books" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setOpen(false)} placeholder="Title or author · ፈልግ" className="field h-10 min-w-0 flex-1 rounded-full py-0 pl-4" />
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close search" className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft">
+              <Icon name="close" className="h-5 w-5" />
+            </button>
+          </form>
+        )}
+        <Link href="/" aria-label="Home" className={`shrink-0 rounded-full ${open && path !== "/books" ? "hidden md:block" : ""}`}>
           <Logo />
         </Link>
         <nav className="mx-auto hidden items-center gap-1 md:flex" aria-label="Main">
@@ -65,23 +83,25 @@ export default function Header() {
           <span className="hidden w-44 md:block lg:w-56" />
         ) : (
           <>
-            <form
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                router.push(q.trim() ? `/books?q=${encodeURIComponent(q.trim())}` : "/books");
-              }}
-              className="hidden w-44 md:block lg:w-56"
-            >
+            <form role="search" onSubmit={search} className="hidden w-44 md:block lg:w-56">
               <label className="relative block">
                 <span className="sr-only">Search books</span>
                 <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
                 <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="field h-10 rounded-full py-0 pl-9 text-sm" />
               </label>
             </form>
-            <Link href="/books" aria-label="Search books" className="ml-auto grid h-11 w-11 place-items-center rounded-full text-ink transition active:bg-black/5 md:hidden">
+            <button
+              type="button"
+              aria-label="Search books"
+              onClick={() => {
+                // Focus within the tap, so phones open the keyboard.
+                flushSync(() => setOpen(true));
+                phoneInput.current?.focus();
+              }}
+              className={`ml-auto grid h-11 w-11 place-items-center rounded-full text-ink transition active:bg-black/5 md:hidden ${open ? "hidden" : ""}`}
+            >
               <Icon name="search" className="h-[22px] w-[22px]" />
-            </Link>
+            </button>
           </>
         )}
       </div>

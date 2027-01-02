@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, useEffect } from "react";
 import type { Book } from "@/lib/types";
 import { CATEGORIES, LANGUAGES } from "@/lib/catalog";
+import { matches } from "@/lib/search";
 import BookCard from "./BookCard";
 import Icon from "./Icons";
 
@@ -36,13 +37,11 @@ export default function Catalog({ books }: { books: Book[] }) {
   const used = useMemo(() => new Set(books.map((b) => b.category)), [books]);
 
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase();
     let list = books.filter((b) => {
       if (category && b.category !== category) return false;
       if (lang && b.language !== lang) return false;
       if (sale && b.discountPercent <= 0) return false;
-      if (!needle) return true;
-      return [b.title, b.subtitle, b.author, b.description, ...(b.tags ?? [])].some((s) => s?.toLowerCase().includes(needle));
+      return matches(b, q);
     });
     list = [...list].sort((a, b) => {
       switch (sort) {

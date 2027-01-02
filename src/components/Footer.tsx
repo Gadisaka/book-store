@@ -5,7 +5,6 @@ const LINKS = [
   ["/books", "Books"],
   ["/#how-to-buy", "How to buy"],
   ["/#faq", "Questions"],
-  ["/admin", "Admin"],
 ];
 
 export default function Footer() {
