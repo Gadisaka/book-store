@@ -10,6 +10,9 @@ export const CATEGORIES = [
   { slug: "education", en: "Education", am: "ትምህርት" },
   { slug: "business", en: "Business", am: "ንግድ" },
   { slug: "children", en: "Children", am: "ልጆች" },
+  { slug: "health", en: "Health", am: "ጤና" },
+  { slug: "cooking", en: "Cooking", am: "ምግብ" },
+  { slug: "family", en: "Family", am: "ትዳርና ቤተሰብ" },
 ] as const;
 
 export const LANGUAGES: { code: Language; en: string; am: string }[] = [
