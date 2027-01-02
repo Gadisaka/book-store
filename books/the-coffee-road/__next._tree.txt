@@ -1,0 +1,5 @@
+:HL["/book-store/_next/static/chunks/2p8ole4b7wi4o.css","style"]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"id","t":"d","k":"the-coffee-road","s":[]},"h":96,"c":"$Q3"}]]
+1:[["children",{"s":"books","h":96,"c":"$Q2"}]]
+0:{"b":"ucF1Ghvu6rR6pBWfVROv6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

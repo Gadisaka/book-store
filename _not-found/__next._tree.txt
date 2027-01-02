@@ -1,0 +1,4 @@
+:HL["/book-store/_next/static/chunks/2p8ole4b7wi4o.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"ucF1Ghvu6rR6pBWfVROv6","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

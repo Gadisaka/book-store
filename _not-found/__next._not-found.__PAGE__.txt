@@ -1,0 +1,30 @@
+1:"$Sreact.fragment"
+2:"/book-store/_next/static/chunks/391pt6zgiuldp.js"
+3:I[48438,["$2"],"default"]
+4:I[2971,["$2"],"default"]
+5:I[39756,["$2"],"default"]
+6:I[37457,["$2"],"default"]
+7:I[22016,["$2"],""]
+8:I[2971,["$2"],"TabBar"]
+f:I[97367,["$2"],"OutletBoundary"]
+10:"$Sreact.suspense"
+13:"ViewportBoundary"
+14:I[97367,["$2"],"$13"]
+15:"MetadataBoundary"
+16:I[97367,["$2"],"$15"]
+17:I[27201,["$2"],"IconMark"]
+:HL["/book-store/_next/static/chunks/2p8ole4b7wi4o.css","style"]
+a:X
+d:X
+d:C
+e:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"container-page py-28 text-center","children":[["$","h1",null,{"className":"section-title","children":"Page not found"}],["$","p",null,{"className":"ethiopic mt-2 text-ink-soft","children":"ገጹ አልተገኘም"}],["$","$L7",null,{"href":"/books","className":"btn-primary mt-8","children":"Browse books"}]]}],null,["$","$Lf",null,{"children":["$","$10",null,{"name":"Next.MetadataOutlet","children":"$@11"}]}]]}],"p":"$@12","v":null,"s":"$a"}}]]
+b:[["children",{"s":"/_not-found","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@c","v":"$d","s":"$a"},"c":"$Qe"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/book-store/_next/static/chunks/2p8ole4b7wi4o.css","precedence":"next"}],["$","script","script-0",{"src":"/book-store/_next/static/chunks/391pt6zgiuldp.js","async":true}]],["$","html",null,{"lang":"en","children":["$","body",null,{"className":"min-h-screen","children":[["$","p",null,{"className":"bg-muted py-1.5 text-center text-xs text-ink-soft","children":"Preview with sample books. Buying is off."}],["$","$L3",null,{"label":"New Year sale","percent":25,"scope":"Poetry, Children","end":null}],["$","$L4",null,{}],["$","main",null,{"children":["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}],"notFound":[["$","div",null,{"className":"container-page py-28 text-center","children":[["$","h1",null,{"className":"section-title","children":"Page not found"}],["$","p",null,{"className":"ethiopic mt-2 text-ink-soft","children":"ገጹ አልተገኘም"}],["$","$L7",null,{"href":"/books","className":"btn-primary mt-8","children":"Browse books"}]]}],[]]}]}],["$","footer",null,{"className":"mt-24 border-t border-line","children":["$","div",null,{"className":"container-page flex flex-col gap-4 pt-6 pb-32 text-sm text-ink-faint sm:flex-row sm:items-center sm:justify-between md:pb-8","children":[["$","p",null,{"children":["© ",2027," ","Birhan Books"]}],["$","ul",null,{"className":"flex flex-wrap gap-x-6 gap-y-2","children":[["$","li","/books",{"children":["$","$L7",null,{"href":"/books","className":"transition hover:text-ink","children":"Books"}]}],["$","li","/#how-to-buy",{"children":["$","$L7",null,{"href":"/#how-to-buy","className":"transition hover:text-ink","children":"How to buy"}]}],["$","li","/#faq",{"children":["$","$L7",null,{"href":"/#faq","className":"transition hover:text-ink","children":"Questions"}]}]]}]]}]}],["$","$L8",null,{}],false,false]}]}]]}],"p":"$@9","v":null,"s":"$a"},"c":"$Qb"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L14",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#f5f5f7"}]]}],["$","$L16",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$10",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Birhan Books · Amharic & Ethiopian books"}],["$","meta","1",{"name":"description","content":"Amharic and Ethiopian books, delivered as PDF in seconds."}],["$","meta","2",{"property":"og:title","content":"Birhan Books · Amharic & Ethiopian books"}],["$","meta","3",{"property":"og:description","content":"Amharic and Ethiopian books, delivered as PDF in seconds."}],["$","meta","4",{"property":"og:site_name","content":"Birhan Books"}],["$","meta","5",{"property":"og:locale","content":"en_US"}],["$","meta","6",{"property":"og:locale:alternate","content":"am_ET"}],["$","meta","7",{"property":"og:type","content":"website"}],["$","meta","8",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","9",{"name":"twitter:title","content":"Birhan Books · Amharic & Ethiopian books"}],["$","meta","10",{"name":"twitter:description","content":"Amharic and Ethiopian books, delivered as PDF in seconds."}],["$","link","11",{"rel":"icon","href":"/book-store/icon.svg?icon.18ol56ak1jryu.svg","sizes":"any","type":"image/svg+xml"}],["$","$L17","12",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@18","v":null,"s":"$a"}},"u":"$@19","b":"ucF1Ghvu6rR6pBWfVROv6"}
+11:null
+a:300
+19:true
+a:C
+c:"$undefined"
+9:"$undefined"
+18:"$undefined"
+12:"$undefined"
